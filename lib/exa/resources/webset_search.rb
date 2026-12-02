@@ -70,10 +70,6 @@ module Exa
         status == "completed"
       end
 
-      def failed?
-        status == "failed"
-      end
-
       def canceled?
         status == "canceled"
       end
