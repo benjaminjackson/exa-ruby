@@ -116,6 +116,16 @@ exa-ai search "web development" \
   --image-links 2
 ```
 
+### Search Decisions
+
+```bash
+# Ask typed questions that the API answers from the results (inline JSON or @file)
+exa-ai search "Mailgun (https://www.mailgun.com) company" --output-format pretty \
+  --decisions '{"questions":{"sells_to_businesses":{"type":"noul","instructions":"Does Mailgun sell mainly to businesses?"}}}'
+```
+
+Question names and choice options are sent as given. `pretty` and `text` output show each answer under `Decisions:`, for example `sells_to_businesses: noul 0.87` or `status: acquired (confidence 0.9)`. `json` output keeps the whole `decisions` object.
+
 ### Output Options
 
 ```bash
@@ -152,6 +162,7 @@ exa-ai search "ruby" --output-format json
 - `--highlights-num-sentences N` - Deprecated. Use `--highlights-max-characters`
 - `--highlights-per-url N` - Deprecated. The API ignores it
 - `--livecrawl` - Deprecated. Use `--max-age-hours 0 --livecrawl-timeout 5000`
+- `--decisions JSON` - Typed questions the API answers from the results, as inline JSON or `@file`. A missing value, bad JSON or an unreadable file stops the command with exit 1 and no request
 - `--links N` - Number of links to extract
 - `--image-links N` - Number of image links to extract
 - `--output-format FORMAT` - json or pretty

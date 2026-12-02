@@ -135,6 +135,12 @@ client = Exa::Client.new
 results = client.search("Ruby programming language")
 results.results.each { |item| puts "#{item['title']}: #{item['url']}" }
 
+# Ask typed questions that the API answers from the search results
+results = client.search("Mailgun company", decisions: {
+  questions: { sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" } }
+})
+results.decisions&.dig("answers", "sells_to_businesses") # => {"type"=>"noul", "noul"=>0.98}
+
 # Find similar content (deprecated: prefer search with a query that describes the page)
 similar = client.find_similar("https://arxiv.org/abs/2307.06435")
 similar.results.each { |item| puts item['url'] }
