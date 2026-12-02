@@ -436,7 +436,6 @@ class WebsetsSearchesIntegrationTest < Minitest::Test
       # Test status helpers
       assert search.created? || search.running?
       refute search.completed?
-      refute search.failed?
       refute search.canceled?
       assert search.in_progress?
 

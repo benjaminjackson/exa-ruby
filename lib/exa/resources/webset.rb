@@ -45,6 +45,27 @@ module Exa
         freeze
       end
 
+      # Build from a raw API response body (camelCase keys).
+      def self.from_response(body)
+        new(
+          id: body["id"],
+          object: body["object"],
+          status: body["status"],
+          dashboard_url: body["dashboardUrl"],
+          external_id: body["externalId"],
+          title: body["title"],
+          searches: body["searches"],
+          imports: body["imports"],
+          enrichments: body["enrichments"],
+          monitors: body["monitors"],
+          excludes: body["excludes"],
+          metadata: body["metadata"],
+          created_at: body["createdAt"],
+          updated_at: body["updatedAt"],
+          items: body["items"]
+        )
+      end
+
       def idle?
         status == "idle"
       end
