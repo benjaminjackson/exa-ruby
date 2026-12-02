@@ -178,6 +178,52 @@ exa-ai search "AI/ML infrastructure startups with Series A funding" --print-requ
 
 # Stop with an error, and send no request, when a deprecated flag is given
 exa-ai search "venture-backed SaaS companies" --livecrawl --strict
+
+# Webset Management
+exa-ai webset-create --search '{"query":"technology companies","count":1}'
+exa-ai webset-list --limit 5
+exa-ai webset-get WEBSET_ID
+exa-ai webset-update WEBSET_ID --metadata '{"updated":"true","version":"2"}'
+exa-ai webset-delete WEBSET_ID --force
+exa-ai webset-cancel WEBSET_ID
+
+# Webset Searches
+exa-ai webset-search-create WEBSET_ID --query "Ford Mustang" --count 10 --entity custom --entity-description "vintage cars"
+exa-ai webset-search-create WEBSET_ID --query "tech CEOs" --entity person --count 20
+exa-ai webset-search-create WEBSET_ID --query "Y Combinator startups" --count 10 --entity company
+exa-ai webset-search-get WEBSET_ID SEARCH_ID
+exa-ai webset-search-cancel WEBSET_ID SEARCH_ID
+
+# Webset Items
+exa-ai webset-item-list WEBSET_ID
+exa-ai webset-item-get WEBSET_ID ITEM_ID
+exa-ai webset-item-delete WEBSET_ID ITEM_ID --force
+
+# Enrichments
+exa-ai enrichment-create WEBSET_ID --description "Find company email" --format text
+exa-ai enrichment-create WEBSET_ID --description "Company size category" --format options --options '[{"label":"Small (1-10)"},{"label":"Medium (11-50)"},{"label":"Large (51+)"}]'
+exa-ai enrichment-list WEBSET_ID
+exa-ai enrichment-get WEBSET_ID ENRICHMENT_ID
+exa-ai enrichment-update WEBSET_ID ENRICHMENT_ID --description "Updated description"
+exa-ai enrichment-delete WEBSET_ID ENRICHMENT_ID --force
+exa-ai enrichment-cancel WEBSET_ID ENRICHMENT_ID
+
+# Webset Imports
+exa-ai import-create companies.csv --count 100 --title "My Companies" --format csv --entity-type company
+exa-ai import-create data.csv --count 50 --title "Tech Startups" --format csv --entity-type company --csv-identifier 0
+exa-ai import-create import.csv --count 100 --title "Import" --format csv --entity-type company --metadata '{"source":"crm"}' --quiet
+exa-ai import-list
+exa-ai import-get IMPORT_ID
+exa-ai import-update IMPORT_ID --title "Updated Title"
+exa-ai import-delete IMPORT_ID
+
+# Webset Monitors (scheduled runs on a webset; not the same as search-monitor-*)
+exa-ai monitor-create WEBSET_ID --cron "0 0 * * *" --timezone "UTC" --query "AI startups in Europe" --count 10
+exa-ai monitor-list
+exa-ai monitor-get MONITOR_ID
+exa-ai monitor-update MONITOR_ID --status disabled
+exa-ai monitor-runs-list MONITOR_ID
+exa-ai monitor-delete MONITOR_ID
 ```
 
 ## Features
@@ -239,6 +285,14 @@ Each entry has these keys, in this order:
 - `reason`: why a deprecated flag with no replacement is deprecated, such as `the API ignores it`. It is `null` for every other flag, and for `--include-text` and `--exclude-text`, which have no replacement and no reason in the list.
 
 The commands reject any flag that is not in their list. The constants and the `--flags-json` output are public API: wrappers can rely on them instead of reading the gem's source.
+
+### Websets
+- **Webset Management** — Create, update, delete, and list datasets of web pages
+- **Webset Searches** — Run searches within websets and manage search tasks
+- **Webset Items** — List, retrieve, and manage individual items in websets
+- **Enrichments** — Create and manage AI-powered data enrichment tasks on websets
+- **Imports** — Upload CSV files to import external data into websets
+- **Monitors** — Run a new webset search on a cron schedule. These are Websets monitors (`monitor-*`), not the search monitors (`search-monitor-*`)
 
 ### Agent
 - **Agent API** — Asynchronous research agent with citations, streaming, and full run lifecycle
@@ -377,7 +431,7 @@ exa-ai agent-run-events <run_id> --limit 50 --cursor <next_cursor>
 
 ## Search Monitors
 
-A search monitor runs an Exa search on a schedule and posts new results to your webhook. This is the Monitors API (`/monitors`).
+A search monitor runs an Exa search on a schedule and posts new results to your webhook. This is the Monitors API (`/monitors`). It is a different product from Websets monitors (`create_monitor`, `exa-ai monitor-*`), which run new searches on a webset.
 
 ### Ruby API
 
@@ -468,6 +522,9 @@ bundle exec rake test
 
 # Run integration tests (VCR-based, no real API calls)
 RUN_INTEGRATION_TESTS=true bundle exec rake test
+
+# Run CLI integration tests (real API calls, requires explicit opt-in)
+RUN_CLI_INTEGRATION_TESTS=true bundle exec rake test
 ```
 
 ### Integration Tests
@@ -480,12 +537,20 @@ RUN_INTEGRATION_TESTS=true bundle exec rake test
 - Set `RUN_INTEGRATION_TESTS=true` to run them
 - Safe to run during development
 
+**CLI integration tests (`RUN_CLI_INTEGRATION_TESTS`):**
+- Make real API calls through shell commands
+- Consume Exa's concurrent search quota
+- Set `RUN_CLI_INTEGRATION_TESTS=true` AND `EXA_API_KEY` to run them
+- **Warning:** Can exhaust API quota and trigger rate limits lasting 1-2 days
+
 **When to run integration tests:**
 - VCR tests: Anytime (safe, no real API calls)
+- CLI tests: Only before releases or when testing CLI-specific functionality
 
 **Test Coverage:**
 - **Unit tests** - Fast, no API calls, always run
 - **VCR integration tests** - Replay cassettes, skipped by default
+- **CLI integration tests** - Real API calls via shell, skipped by default
 
 ## Support
 

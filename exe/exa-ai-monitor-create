@@ -1,0 +1,180 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "exa-ai"
+
+VALID_BEHAVIOR_TYPES = %w[search].freeze
+VALID_BEHAVIOR_MODES = %w[override append].freeze
+
+# Parse command-line arguments
+def parse_args(argv)
+  args = {
+    output_format: "json",
+    api_key: nil
+  }
+
+  i = 0
+
+  while i < argv.length
+    arg = argv[i]
+    case arg
+    when "--cron"
+      args[:cron] = Exa::CLI::Base.text_value("--cron", argv[i + 1])
+      i += 2
+    when "--timezone"
+      args[:timezone] = Exa::CLI::Base.text_value("--timezone", argv[i + 1])
+      i += 2
+    when "--behavior-type"
+      args[:behavior_type] = Exa::CLI::Base.text_value("--behavior-type", argv[i + 1])
+      i += 2
+    when "--query"
+      args[:query] = Exa::CLI::Base.text_value("--query", argv[i + 1])
+      i += 2
+    when "--count"
+      args[:count] = Exa::CLI::Base.parse_integer("--count", argv[i + 1])
+      i += 2
+    when "--behavior-mode"
+      args[:behavior_mode] = Exa::CLI::Base.text_value("--behavior-mode", argv[i + 1])
+      i += 2
+    when "--api-key"
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
+      i += 2
+    when "--output-format"
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
+      i += 2
+    when "--help", "-h"
+      puts <<~HELP
+        Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --count N [OPTIONS]
+
+        Create a new monitor to automate webset updates on a schedule
+
+        Required:
+          <webset_id>                Webset ID
+          --cron EXPR                Cron expression (e.g., "0 0 * * *" for daily at midnight)
+          --timezone TZ              Timezone (e.g., "America/New_York")
+          --count N                  Number of new items each run looks for
+
+        Search options:
+          --query TEXT               Search query (default: the webset's last search query)
+          --behavior-mode MODE       override or append (default: append)
+          --behavior-type TYPE       Only search, the default (the API has no other type)
+
+        Other options:
+          --api-key KEY              Exa API key (or set EXA_API_KEY env var)
+          --output-format FMT        Output format: json, pretty, or text (default: json)
+          --help, -h                 Show this help message
+
+        Examples:
+          # Look for 50 new AI startups every day at midnight
+          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \\
+            --query "AI startups in San Francisco" --count 50
+      HELP
+      exit 0
+    else
+      # The first argument that is not a flag is the webset_id
+      if args[:webset_id].nil? && !arg.start_with?("-")
+        args[:webset_id] = arg
+        i += 1
+      else
+        $stderr.puts "Unknown option: #{arg}"
+        exit 1
+      end
+    end
+  end
+
+  args
+end
+
+# Validate required arguments
+def validate_args(args)
+  unless args[:webset_id]
+    $stderr.puts "Error: webset_id argument is required"
+    $stderr.puts "Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --count N [OPTIONS]"
+    $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
+    exit 1
+  end
+
+  unless args[:cron]
+    $stderr.puts "Error: --cron is required"
+    $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
+    exit 1
+  end
+
+  unless args[:timezone]
+    $stderr.puts "Error: --timezone is required"
+    $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
+    exit 1
+  end
+
+  unless args[:count]
+    $stderr.puts "Error: --count is required"
+    $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
+    exit 1
+  end
+
+  if args[:behavior_type] && !VALID_BEHAVIOR_TYPES.include?(args[:behavior_type])
+    $stderr.puts "Error: --behavior-type must be one of: #{VALID_BEHAVIOR_TYPES.join(', ')}"
+    exit 1
+  end
+
+  if args[:behavior_mode] && !VALID_BEHAVIOR_MODES.include?(args[:behavior_mode])
+    $stderr.puts "Error: --behavior-mode must be one of: #{VALID_BEHAVIOR_MODES.join(', ')}"
+    exit 1
+  end
+end
+
+# Main execution
+args = parse_args(ARGV)
+validate_args(args)
+
+begin
+  # Resolve API key and format
+  api_key = Exa::CLI::Base.resolve_api_key(args[:api_key])
+  output_format = Exa::CLI::Base.resolve_output_format(args[:output_format])
+
+  # Build client
+  client = Exa::CLI::Base.build_client(api_key)
+
+  # Build cadence object
+  cadence = {
+    cron: args[:cron],
+    timezone: args[:timezone]
+  }
+
+  # Build behavior object as the spec defines it: {type, config}
+  config = { query: args[:query], count: args[:count], behavior: args[:behavior_mode] }.compact
+  behavior = { type: "search", config: config }
+
+  # Create monitor
+  monitor = client.create_monitor(
+    webset_id: args[:webset_id],
+    cadence: cadence,
+    behavior: behavior
+  )
+
+  # Format and output
+  output = Exa::CLI::Formatters::MonitorFormatter.format(monitor, output_format)
+  puts output
+
+rescue Exa::ConfigurationError => e
+  $stderr.puts "Configuration error: #{e.message}"
+  exit 1
+rescue Exa::Unauthorized => e
+  $stderr.puts "Authentication error: #{e.message}"
+  $stderr.puts "Check your API key (set EXA_API_KEY or use --api-key)"
+  exit 1
+rescue Exa::ClientError => e
+  $stderr.puts "Client error: #{e.message}"
+  exit 1
+rescue Exa::ServerError => e
+  $stderr.puts "Server error: #{e.message}"
+  $stderr.puts "The Exa API may be experiencing issues. Please try again later."
+  exit 1
+rescue Exa::Error => e
+  $stderr.puts "Error: #{e.message}"
+  exit 1
+rescue StandardError => e
+  $stderr.puts "Unexpected error: #{e.message}"
+  $stderr.puts e.backtrace.first(5) if ENV["DEBUG"]
+  exit 1
+end

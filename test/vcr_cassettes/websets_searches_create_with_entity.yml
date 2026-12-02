@@ -1,0 +1,169 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets
+    body:
+      encoding: UTF-8
+      string: '{"search":{"query":"Tech founders","count":1,"entity":{"type":"person"}},"metadata":{"test":"integration_test"}}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:48 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 838d3efa7e694e4235533f91d0d9bf37
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"36c-ChF59264PrQ/bJsHaFgKZtSbBek"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5ac6c8413b96-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"webset_01m8w9vycazen6c2s12b46ybwv","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9vyrhjzbbgqyrbwnrnyp9","object":"webset_search","websetId":"webset_01m8w9vycazen6c2s12b46ybwv","status":"running","query":"Tech
+        founders","entity":{"type":"person"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:47.249Z","updatedAt":"2026-12-02T21:16:48.145Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9vycazen6c2s12b46ybwv","createdAt":"2026-12-02T21:16:46.858Z","updatedAt":"2026-12-02T21:16:48.145Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:48 GMT
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets/webset_01m8w9vycazen6c2s12b46ybwv/searches
+    body:
+      encoding: UTF-8
+      string: '{"query":"AI researchers","count":2,"entity":{"type":"person"},"maxPeoplePerCompany":1}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:50 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 7c23c881a0219c051ce3c3817d15a383
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1ed-CU1Z7miM+4PDzL4mluYwEij9FP8"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5ad3f8af09a2-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"wsearch_01m8w9w0vygeh995yaj99wqwfd","object":"webset_search","websetId":"webset_01m8w9vycazen6c2s12b46ybwv","status":"running","query":"AI
+        researchers","entity":{"type":"person"},"criteria":[],"count":2,"maxPeoplePerCompany":1,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:49.406Z","updatedAt":"2026-12-02T21:16:49.406Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:50 GMT
+recorded_with: VCR 6.3.1

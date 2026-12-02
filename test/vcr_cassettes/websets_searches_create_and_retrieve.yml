@@ -1,0 +1,250 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets
+    body:
+      encoding: UTF-8
+      string: '{"search":{"query":"Tech companies","count":1},"metadata":{"test":"integration_test"}}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:38 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 292feb57f2393a8729141fe4890866a4
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"36e-BQ9kDphpMOw2tvghU8MObKNd8XA"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5a7e8b386b90-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"webset_01m8w9vm8kz9jd443h5ar534jj","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9vmnqwsqgnb7d5th88r8s","object":"webset_search","websetId":"webset_01m8w9vm8kz9jd443h5ar534jj","status":"running","query":"Tech
+        companies","entity":{"type":"company"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:36.919Z","updatedAt":"2026-12-02T21:16:37.693Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9vm8kz9jd443h5ar534jj","createdAt":"2026-12-02T21:16:36.499Z","updatedAt":"2026-12-02T21:16:37.693Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:38 GMT
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets/webset_01m8w9vm8kz9jd443h5ar534jj/searches
+    body:
+      encoding: UTF-8
+      string: '{"query":"AI companies","count":2}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:40 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 3b00f91327f2e0d11159b01b97be8f42
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1ef-hbmO0Ys7sA7rfjamzmT66b/YIs0"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5a92ca1e3d85-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"wsearch_01m8w9vqfh8m5j0jrtem7tsr6p","object":"webset_search","websetId":"webset_01m8w9vm8kz9jd443h5ar534jj","status":"running","query":"AI
+        companies","entity":{"type":"company"},"criteria":[],"count":2,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:39.793Z","updatedAt":"2026-12-02T21:16:39.793Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:40 GMT
+- request:
+    method: get
+    uri: https://api.exa.ai/websets/v0/websets/webset_01m8w9vm8kz9jd443h5ar534jj/searches/wsearch_01m8w9vqfh8m5j0jrtem7tsr6p
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:41 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 190dc830870736cc962e7010bc297f5a
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1ef-NmHavZzbOTQDaaCRHac/PVFlvw8"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5aa34bcc8c6b-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"id":"wsearch_01m8w9vqfh8m5j0jrtem7tsr6p","object":"webset_search","websetId":"webset_01m8w9vm8kz9jd443h5ar534jj","status":"running","query":"AI
+        companies","entity":{"type":"company"},"criteria":[],"count":2,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:39.793Z","updatedAt":"2026-12-02T21:16:40.521Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:41 GMT
+recorded_with: VCR 6.3.1

@@ -11,6 +11,7 @@ Complete reference for the `exa-ai` command-line interface.
 - [context (deprecated)](#context-deprecated)
 - [get-contents](#get-contents)
 - [search-monitor](#search-monitor)
+- [Websets](#websets)
 - [Output Formats](#output-formats)
 
 ## Global Options
@@ -312,7 +313,7 @@ exa-ai get-contents "https://example.com" --output-format json
 
 ## search-monitor
 
-Search monitors run an Exa search on a schedule and post new results to a webhook (the `/monitors` API). Each command has its own executable, `exa-ai-search-monitor-<command>`, and `exa-ai search-monitor-<command>` runs the same thing. All take `--api-key`, `--output-format json|pretty|text|toon` and `--help`.
+Search monitors run an Exa search on a schedule and post new results to a webhook (the `/monitors` API). They are a different product from Websets monitors (`exa-ai monitor-*`). Each command has its own executable, `exa-ai-search-monitor-<command>`, and `exa-ai search-monitor-<command>` runs the same thing. All take `--api-key`, `--output-format json|pretty|text|toon` and `--help`.
 
 | Command | Arguments and options |
 |---|---|
@@ -333,6 +334,56 @@ exa-ai-search-monitor-create --query "AI/ML infrastructure startups with Series 
   --webhook-url https://your-app.example/webhooks/exa --period 1d --output-format pretty
 exa-ai-search-monitor-batch --action pause --status active            # dry run
 exa-ai-search-monitor-batch --action pause --status active --execute  # apply
+```
+
+## Websets
+
+Websets are datasets of companies, people, articles or other entities that Exa finds, checks against your criteria and enriches (the `/websets/v0/` API). Each command has its own executable, `exa-ai-<command>`, and `exa-ai <command>` runs the same thing. All take `--api-key`, `--output-format json|pretty|text` and `--help`. JSON options also take `@file.json`.
+
+A flag with no value, or with another flag or `-h` as its value, stops the command with one `Error: <flag>` line, exit 1 and no request. A flag in an ID position, such as `exa-ai webset-get --bogus`, stops with `Unknown option: --bogus`.
+
+| Command | Arguments and options |
+|---|---|
+| `webset-create` | `--search JSON` or `--import ID` (both optional, not together); `--enrichments JSON`, `--exclude JSON`, `--external-id ID`, `--title TITLE`, `--metadata JSON`, `--wait` |
+| `webset-list` | `--limit N`, `--cursor CURSOR`, `--search TEXT` (2 to 50 characters; matches ID, external ID or title) |
+| `webset-get` | `WEBSET_ID` |
+| `webset-update` | `WEBSET_ID`; `--title TITLE`, `--metadata JSON` |
+| `webset-delete` | `WEBSET_ID`; `--force` |
+| `webset-cancel` | `WEBSET_ID` |
+| `webset-search-create` | `WEBSET_ID`; `--query QUERY` and `--count N` (required); `--entity TYPE`, `--entity-description TEXT`, `--criteria JSON`, `--exclude JSON`, `--scope JSON`, `--max-people-per-company N` (at least 1; for person searches), `--recall`, `--behavior override\|append`, `--metadata JSON` |
+| `webset-search-get` | `WEBSET_ID SEARCH_ID` |
+| `webset-search-cancel` | `WEBSET_ID SEARCH_ID` |
+| `webset-item-list` | `WEBSET_ID`; `--limit N`, `--cursor CURSOR` |
+| `webset-item-get` | `WEBSET_ID ITEM_ID` |
+| `webset-item-delete` | `WEBSET_ID ITEM_ID` |
+| `enrichment-create` | `WEBSET_ID`; `--description TEXT` and `--format TYPE` (required); `--options JSON`, `--metadata JSON`, `--wait` |
+| `enrichment-list` | `WEBSET_ID` |
+| `enrichment-get` | `WEBSET_ID ENRICHMENT_ID` |
+| `enrichment-update` | `WEBSET_ID ENRICHMENT_ID`; `--description TEXT`, `--format TYPE`, `--options JSON`, `--metadata JSON` |
+| `enrichment-delete` | `WEBSET_ID ENRICHMENT_ID`; `--force` |
+| `enrichment-cancel` | `WEBSET_ID ENRICHMENT_ID` |
+| `import-create` | `FILE`; `--count N`, `--title TEXT`, `--format TYPE`, `--entity-type TYPE`, `--entity-description TEXT`, `--csv-identifier N`, `--metadata JSON`, `--quiet` |
+| `import-list` | none |
+| `import-get` | `IMPORT_ID` |
+| `import-update` | `IMPORT_ID`; `--title TEXT`, `--metadata JSON` |
+| `import-delete` | `IMPORT_ID` |
+| `monitor-create` | `WEBSET_ID`; `--cron EXPR`, `--timezone TZ` and `--count N` (required); `--query TEXT` (default: the last search query), `--behavior-mode override\|append`, `--behavior-type search` (the only type, and the default) |
+| `monitor-list` | `--limit N`, `--cursor CURSOR` |
+| `monitor-get` | `MONITOR_ID` |
+| `monitor-update` | `MONITOR_ID`; `--status enabled\|disabled`, `--cron EXPR`, `--timezone TZ`; `--count N`, `--query TEXT`, `--behavior-mode override\|append`, `--behavior-type search` (to change the search, give both `--query` and `--count`: the API replaces the whole behavior) |
+| `monitor-delete` | `MONITOR_ID` |
+| `monitor-runs-list` | `MONITOR_ID`; `--limit N`, `--cursor CURSOR` |
+| `monitor-runs-get` | `MONITOR_ID RUN_ID` |
+
+The `monitor-*` commands manage Websets monitors: a cron schedule that runs a new search on one webset. They are not the `search-monitor-*` commands, which call the separate search monitors API and post results to a webhook. A webset's JSON output includes `dashboardUrl`, a link to the webset in the Exa dashboard.
+
+```bash
+exa-ai webset-create --search '{"query":"Seed-stage climate tech companies in Europe","count":10}' --wait
+exa-ai webset-search-create WEBSET_ID --query "CTOs at Series A AI infrastructure startups" \
+  --count 20 --entity person --max-people-per-company 1
+exa-ai monitor-create WEBSET_ID --cron "0 9 * * 1" --timezone "America/New_York" \
+  --query "New Series A AI infrastructure startups" --count 10
+exa-ai monitor-update MONITOR_ID --status disabled
 ```
 
 ## Output Formats

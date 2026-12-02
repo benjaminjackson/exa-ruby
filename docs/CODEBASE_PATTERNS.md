@@ -97,6 +97,8 @@ def request_body
 end
 ```
 
+The Websets services (`lib/exa/services/websets/`) are older. Each one builds its resource with keyword arguments in `#call`, and `WebsetsParameterConverter` renames only `external_id` and `max_people_per_company`. It also sends everything under `metadata` unchanged.
+
 ---
 
 ## Resource Object Pattern
@@ -228,6 +230,8 @@ end
 
 The caller passes `cursor:` and `limit:` in `params` to get the next page.
 
+The Websets collections (`WebsetCollection`, `MonitorCollection` and the others) keep the API's hashes in `data` as returned, with camelCase keys.
+
 ---
 
 ## Client Integration Pattern
@@ -283,6 +287,8 @@ search-monitor-trigger, search-monitor-batch
 search-monitor-runs-list, search-monitor-runs-get
 agent-run-create, agent-run-get, agent-run-list, agent-run-cancel, agent-run-stop, agent-run-delete, agent-run-events
 ```
+
+Websets commands use the prefixes `webset-`, `webset-search-`, `webset-item-`, `enrichment-`, `import-` and `monitor-`. The `monitor-*` commands are Websets monitors, a different API from `search-monitor-*`.
 
 ### Command File Structure
 

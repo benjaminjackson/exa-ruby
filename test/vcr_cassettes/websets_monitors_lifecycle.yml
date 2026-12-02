@@ -1,0 +1,500 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets
+    body:
+      encoding: UTF-8
+      string: '{"search":{"query":"Series A AI infrastructure startups","count":1},"metadata":{"test":"integration_test"}}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:01 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - d3cfa965aacfb0de7a05d4068f32b4bf
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"383-Fp1CUUKQnVAn5/taL0U4po+8wGY"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b0e1d2942a3-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"webset_01m8w9wat3m355py0jjnkzekdg","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9wb1v81j9m0k4md302be2","object":"webset_search","websetId":"webset_01m8w9wat3m355py0jjnkzekdg","status":"running","query":"Series
+        A AI infrastructure startups","entity":{"type":"company"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:59.835Z","updatedAt":"2026-12-02T21:17:00.573Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9wat3m355py0jjnkzekdg","createdAt":"2026-12-02T21:16:59.587Z","updatedAt":"2026-12-02T21:17:00.573Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:17:00 GMT
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/monitors
+    body:
+      encoding: UTF-8
+      string: '{"websetId":"webset_01m8w9wat3m355py0jjnkzekdg","cadence":{"cron":"0
+        9 * * 1","timezone":"America/New_York"},"behavior":{"type":"search","config":{"query":"New
+        Series A AI infrastructure startups","count":1}},"metadata":{"purpose":"integration_test"}}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:01 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - c7e5c97c813c67f42bb920da5a0753e1
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1e3-2FDV82y1ACpjfILvN4NTBXZkASw"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b21eededa8d-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"monitor_01m8w9wcwbghnay99nf5ncha9c","object":"monitor","status":"enabled","websetId":"webset_01m8w9wat3m355py0jjnkzekdg","cadence":{"cron":"0
+        9 * * 1","timezone":"America/New_York"},"behavior":{"type":"search","config":{"query":"New
+        Series A AI infrastructure startups","count":1,"behavior":"append"}},"lastRun":null,"nextRunAt":"2026-12-07T14:00:00.000Z","metadata":{"purpose":"integration_test"},"createdAt":"2026-12-02T21:17:01.707Z","updatedAt":"2026-12-02T21:17:01.707Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:17:01 GMT
+- request:
+    method: get
+    uri: https://api.exa.ai/websets/v0/monitors/monitor_01m8w9wcwbghnay99nf5ncha9c
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:02 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - '049077b18070aa97c490a880a4d0c3c0'
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1e3-2FDV82y1ACpjfILvN4NTBXZkASw"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b280f2bc54a-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"id":"monitor_01m8w9wcwbghnay99nf5ncha9c","object":"monitor","status":"enabled","websetId":"webset_01m8w9wat3m355py0jjnkzekdg","cadence":{"cron":"0
+        9 * * 1","timezone":"America/New_York"},"behavior":{"type":"search","config":{"query":"New
+        Series A AI infrastructure startups","count":1,"behavior":"append"}},"lastRun":null,"nextRunAt":"2026-12-07T14:00:00.000Z","metadata":{"purpose":"integration_test"},"createdAt":"2026-12-02T21:17:01.707Z","updatedAt":"2026-12-02T21:17:01.707Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:17:02 GMT
+- request:
+    method: patch
+    uri: https://api.exa.ai/websets/v0/monitors/monitor_01m8w9wcwbghnay99nf5ncha9c
+    body:
+      encoding: UTF-8
+      string: '{"status":"disabled"}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:02 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 86e15bd8af4a04748ca5634a02b0a642
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1ce-nnm84tGTgtBAMSZ94pU4QXOwlY8"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b2a598c0fa1-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"id":"monitor_01m8w9wcwbghnay99nf5ncha9c","object":"monitor","status":"disabled","websetId":"webset_01m8w9wat3m355py0jjnkzekdg","cadence":{"cron":"0
+        9 * * 1","timezone":"America/New_York"},"behavior":{"type":"search","config":{"query":"New
+        Series A AI infrastructure startups","count":1,"behavior":"append"}},"lastRun":null,"nextRunAt":null,"metadata":{"purpose":"integration_test"},"createdAt":"2026-12-02T21:17:01.707Z","updatedAt":"2026-12-02T21:17:02.666Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:17:02 GMT
+- request:
+    method: get
+    uri: https://api.exa.ai/websets/v0/monitors/monitor_01m8w9wcwbghnay99nf5ncha9c/runs
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:03 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 1e3d2aa5f20ceacb8870eac8818c817b
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"2d-3W7LecE7NkDXwFAwADXR1xUtuSg"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b2deadbf6c8-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"data":[],"hasMore":false,"nextCursor":null}'
+  recorded_at: Wed, 02 Dec 2026 21:17:03 GMT
+- request:
+    method: delete
+    uri: https://api.exa.ai/websets/v0/monitors/monitor_01m8w9wcwbghnay99nf5ncha9c
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:17:03 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 238cf9ae7211a1f1d06823034cbf7ddd
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"1ce-oJYpobCmvxArxUXQhYZE7QeWbN0"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5b301dc2c341-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"id":"monitor_01m8w9wcwbghnay99nf5ncha9c","object":"monitor","status":"disabled","websetId":"webset_01m8w9wat3m355py0jjnkzekdg","cadence":{"cron":"0
+        9 * * 1","timezone":"America/New_York"},"behavior":{"type":"search","config":{"query":"New
+        Series A AI infrastructure startups","count":1,"behavior":"append"}},"lastRun":null,"nextRunAt":null,"metadata":{"purpose":"integration_test"},"createdAt":"2026-12-02T21:17:01.707Z","updatedAt":"2026-12-02T21:17:03.523Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:17:03 GMT
+recorded_with: VCR 6.3.1

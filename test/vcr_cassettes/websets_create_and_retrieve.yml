@@ -1,0 +1,167 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://api.exa.ai/websets/v0/websets
+    body:
+      encoding: UTF-8
+      string: '{"search":{"query":"Fintech companies in London","count":1},"metadata":{"purpose":"integration_test","test":"integration_test"}}'
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Content-Type:
+      - application/json
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 201
+      message: Created
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:22 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 2ace7cf86b9de06b9f1951bc9cc802d0
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"398-8wvwiM5sxSRlKhydKfS6/DexBao"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5a195a86f6b4-EWR
+    body:
+      encoding: UTF-8
+      string: '{"id":"webset_01m8w9v4mvrw7f6brhw5hbnync","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9v5dmkkjhezcjt617bdxd","object":"webset_search","websetId":"webset_01m8w9v4mvrw7f6brhw5hbnync","status":"running","query":"Fintech
+        companies in London","entity":{"type":"company"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:21.300Z","updatedAt":"2026-12-02T21:16:22.377Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test","purpose":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9v4mvrw7f6brhw5hbnync","createdAt":"2026-12-02T21:16:20.507Z","updatedAt":"2026-12-02T21:16:22.377Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:22 GMT
+- request:
+    method: get
+    uri: https://api.exa.ai/websets/v0/websets/webset_01m8w9v4mvrw7f6brhw5hbnync
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      X-Api-Key:
+      - "<EXA_API_KEY>"
+      User-Agent:
+      - Faraday v2.14.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Wed, 02 Dec 2026 21:16:23 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Content-Security-Policy:
+      - frame-ancestors 'self'
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Cross-Origin-Resource-Policy:
+      - same-origin
+      Origin-Agent-Cluster:
+      - "?1"
+      Referrer-Policy:
+      - no-referrer
+      Strict-Transport-Security:
+      - max-age=31536000; includeSubDomains; preload
+      X-Content-Type-Options:
+      - nosniff
+      X-Dns-Prefetch-Control:
+      - 'off'
+      X-Download-Options:
+      - noopen
+      X-Frame-Options:
+      - DENY
+      X-Permitted-Cross-Domain-Policies:
+      - none
+      X-Xss-Protection:
+      - '0'
+      X-Request-Id:
+      - 0c8bddc24b7815a34daa141441ac048e
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
+      Vary:
+      - Origin
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
+      Etag:
+      - W/"3a3-+Ll25fM/eCfzWo7OlpJTjwQaK80"
+      Cf-Cache-Status:
+      - DYNAMIC
+      Server:
+      - cloudflare
+      Cf-Ray:
+      - a63d5a33581b561a-EWR
+    body:
+      encoding: ASCII-8BIT
+      string: '{"id":"webset_01m8w9v4mvrw7f6brhw5hbnync","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9v5dmkkjhezcjt617bdxd","object":"webset_search","websetId":"webset_01m8w9v4mvrw7f6brhw5hbnync","status":"running","query":"Fintech
+        companies in London","entity":{"type":"company"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:21.300Z","updatedAt":"2026-12-02T21:16:22.377Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test","purpose":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9v4mvrw7f6brhw5hbnync","createdAt":"2026-12-02T21:16:20.507Z","updatedAt":"2026-12-02T21:16:22.377Z","items":[]}'
+  recorded_at: Wed, 02 Dec 2026 21:16:23 GMT
+recorded_with: VCR 6.3.1
