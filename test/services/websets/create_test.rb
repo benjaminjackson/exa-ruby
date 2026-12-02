@@ -804,4 +804,16 @@ class WebsetsCreateTest < Minitest::Test
 
     assert_requested :post, "https://api.exa.ai/websets/v0/websets"
   end
+
+  def test_call_rejects_long_external_id_when_both_key_spellings_are_passed
+    assert_raises(ArgumentError) do
+      Exa::Services::Websets::Create.new(
+        Exa::Connection.build(api_key: "test_key"),
+        search: { query: "Seed-stage climate tech companies in Europe", count: 1 },
+        external_id: "crm-1",
+        externalId: "a" * 301
+      ).call
+    end
+    assert_not_requested :post, "https://api.exa.ai/websets/v0/websets"
+  end
 end
