@@ -51,8 +51,8 @@ module Exa
             lines << ""
             lines << "Behavior:"
             lines << "  Type:        #{monitor.behavior['type']}" if monitor.behavior['type']
-            lines << "  Query:       #{monitor.behavior['query']}" if monitor.behavior['query']
-            lines << "  Count:       #{monitor.behavior['count']}" if monitor.behavior['count']
+            lines << "  Query:       #{monitor.behavior.dig('config', 'query')}" if monitor.behavior.dig('config', 'query')
+            lines << "  Count:       #{monitor.behavior.dig('config', 'count')}" if monitor.behavior.dig('config', 'count')
           end
 
           lines << ""
@@ -78,8 +78,8 @@ module Exa
           if monitor.behavior
             lines << "\nBehavior:"
             lines << "  Type: #{monitor.behavior['type']}" if monitor.behavior['type']
-            lines << "  Query: #{monitor.behavior['query']}" if monitor.behavior['query']
-            lines << "  Count: #{monitor.behavior['count']}" if monitor.behavior['count']
+            lines << "  Query: #{monitor.behavior.dig('config', 'query')}" if monitor.behavior.dig('config', 'query')
+            lines << "  Count: #{monitor.behavior.dig('config', 'count')}" if monitor.behavior.dig('config', 'count')
           end
 
           lines << "\nCreated: #{monitor.created_at}" if monitor.created_at
@@ -107,7 +107,7 @@ module Exa
             end
 
             if mon['behavior']
-              lines << "Query:         #{mon['behavior']['query']}" if mon['behavior']['query']
+              lines << "Query:         #{mon['behavior'].dig('config', 'query')}" if mon['behavior'].dig('config', 'query')
             end
 
             lines << "Created:       #{mon['createdAt']}" if mon['createdAt']

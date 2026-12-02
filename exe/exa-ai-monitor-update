@@ -3,7 +3,8 @@
 
 require "exa-ai"
 
-VALID_BEHAVIOR_TYPES = %w[search refresh].freeze
+VALID_BEHAVIOR_TYPES = %w[search].freeze
+VALID_BEHAVIOR_MODES = %w[override append].freeze
 
 # Parse command-line arguments
 def parse_args(argv)
@@ -57,11 +58,11 @@ def parse_args(argv)
           --cron EXPR                Cron expression (e.g., "0 0 * * *")
           --timezone TZ              Timezone (e.g., "America/New_York")
 
-        Behavior options:
-          --behavior-type TYPE       One of: #{VALID_BEHAVIOR_TYPES.join(', ')}
-          --query TEXT               Search query (for search behavior)
-          --count N                  Number of results (for search behavior)
-          --behavior-mode MODE       Mode: override or append (for search behavior)
+        Behavior options (--count is required when any of them is given):
+          --count N                  Number of new items each run looks for
+          --query TEXT               Search query (default: the webset's last search query)
+          --behavior-mode MODE       override or append (default: append)
+          --behavior-type TYPE       Only search, the default (the API has no other type)
 
         Other options:
           --status STATUS            enabled or disabled
@@ -74,7 +75,7 @@ def parse_args(argv)
           exa-ai monitor-update mon_123 --cron "0 */12 * * *"
 
           # Update search query
-          exa-ai monitor-update mon_123 --query "AI startups in Europe"
+          exa-ai monitor-update mon_123 --query "AI startups in Europe" --count 25
 
           # Update multiple fields
           exa-ai monitor-update mon_123 --cron "0 0 * * *" --timezone "UTC" \\
@@ -115,6 +116,16 @@ def validate_args(args)
     $stderr.puts "Error: --behavior-type must be one of: #{VALID_BEHAVIOR_TYPES.join(', ')}"
     exit 1
   end
+
+  if args[:behavior_mode] && !VALID_BEHAVIOR_MODES.include?(args[:behavior_mode])
+    $stderr.puts "Error: --behavior-mode must be one of: #{VALID_BEHAVIOR_MODES.join(', ')}"
+    exit 1
+  end
+
+  if (args[:behavior_type] || args[:query] || args[:behavior_mode]) && !args[:count]
+    $stderr.puts "Error: --count is required when you change the behavior"
+    exit 1
+  end
 end
 
 # Main execution
@@ -141,13 +152,10 @@ begin
     update_params[:cadence][:timezone] = args[:timezone] if args[:timezone]
   end
 
-  # Build behavior object if any behavior params provided
-  if args[:behavior_type] || args[:query] || args[:count] || args[:behavior_mode]
-    update_params[:behavior] = {}
-    update_params[:behavior][:type] = args[:behavior_type] if args[:behavior_type]
-    update_params[:behavior][:query] = args[:query] if args[:query]
-    update_params[:behavior][:count] = args[:count] if args[:count]
-    update_params[:behavior][:mode] = args[:behavior_mode] if args[:behavior_mode]
+  # Build behavior object as the spec defines it: {type, config}
+  if args[:count]
+    config = { query: args[:query], count: args[:count], behavior: args[:behavior_mode] }.compact
+    update_params[:behavior] = { type: "search", config: config }
   end
 
   # Update monitor

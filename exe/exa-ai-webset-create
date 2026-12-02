@@ -47,7 +47,7 @@ def parse_args(argv)
       i += 2
     when "--help", "-h"
       puts <<~HELP
-        Usage: exa-ai webset-create (--search JSON | --import ID) [OPTIONS]
+        Usage: exa-ai webset-create [--search JSON | --import ID] [OPTIONS]
 
         Create a new webset from search criteria or an import
 
@@ -115,12 +115,6 @@ begin
   # Validate required parameters
   if args[:search] && args[:import]
     $stderr.puts "Error: Cannot specify both --search and --import"
-    $stderr.puts "Run 'exa-ai webset-create --help' for usage information"
-    exit 1
-  end
-
-  unless args[:search] || args[:import]
-    $stderr.puts "Error: Either --search or --import is required"
     $stderr.puts "Run 'exa-ai webset-create --help' for usage information"
     exit 1
   end

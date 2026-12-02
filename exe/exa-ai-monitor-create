@@ -3,7 +3,8 @@
 
 require "exa-ai"
 
-VALID_BEHAVIOR_TYPES = %w[search refresh].freeze
+VALID_BEHAVIOR_TYPES = %w[search].freeze
+VALID_BEHAVIOR_MODES = %w[override append].freeze
 
 # Parse command-line arguments
 def parse_args(argv)
@@ -43,7 +44,7 @@ def parse_args(argv)
       i += 2
     when "--help", "-h"
       puts <<~HELP
-        Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --behavior-type TYPE [OPTIONS]
+        Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --count N [OPTIONS]
 
         Create a new monitor to automate webset updates on a schedule
 
@@ -51,12 +52,12 @@ def parse_args(argv)
           <webset_id>                Webset ID
           --cron EXPR                Cron expression (e.g., "0 0 * * *" for daily at midnight)
           --timezone TZ              Timezone (e.g., "America/New_York")
-          --behavior-type TYPE       One of: #{VALID_BEHAVIOR_TYPES.join(', ')}
+          --count N                  Number of new items each run looks for
 
-        For search behavior:
-          --query TEXT               Search query (required for search behavior)
-          --count N                  Number of results (optional)
-          --behavior-mode MODE       Mode: override or append (optional, default: append)
+        Search options:
+          --query TEXT               Search query (default: the webset's last search query)
+          --behavior-mode MODE       override or append (default: append)
+          --behavior-type TYPE       Only search, the default (the API has no other type)
 
         Other options:
           --api-key KEY              Exa API key (or set EXA_API_KEY env var)
@@ -64,13 +65,9 @@ def parse_args(argv)
           --help, -h                 Show this help message
 
         Examples:
-          # Create a search monitor
-          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \\
-            --behavior-type search --query "AI startups in San Francisco" --count 50
-
-          # Create a refresh monitor
-          exa-ai monitor-create ws_123 --cron "0 */6 * * *" --timezone "UTC" \\
-            --behavior-type refresh
+          # Look for 50 new AI startups every day at midnight
+          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \
+            --query "AI startups in San Francisco" --count 50
       HELP
       exit 0
     else
@@ -92,7 +89,7 @@ end
 def validate_args(args)
   unless args[:webset_id]
     $stderr.puts "Error: webset_id argument is required"
-    $stderr.puts "Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --behavior-type TYPE [OPTIONS]"
+    $stderr.puts "Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --count N [OPTIONS]"
     $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
     exit 1
   end
@@ -109,21 +106,19 @@ def validate_args(args)
     exit 1
   end
 
-  unless args[:behavior_type]
-    $stderr.puts "Error: --behavior-type is required"
+  unless args[:count]
+    $stderr.puts "Error: --count is required"
     $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
     exit 1
   end
 
-  unless VALID_BEHAVIOR_TYPES.include?(args[:behavior_type])
+  if args[:behavior_type] && !VALID_BEHAVIOR_TYPES.include?(args[:behavior_type])
     $stderr.puts "Error: --behavior-type must be one of: #{VALID_BEHAVIOR_TYPES.join(', ')}"
     exit 1
   end
 
-  # Validate search behavior requirements
-  if args[:behavior_type] == "search" && !args[:query]
-    $stderr.puts "Error: --query is required for search behavior"
-    $stderr.puts "Try 'exa-ai monitor-create --help' for more information"
+  if args[:behavior_mode] && !VALID_BEHAVIOR_MODES.include?(args[:behavior_mode])
+    $stderr.puts "Error: --behavior-mode must be one of: #{VALID_BEHAVIOR_MODES.join(', ')}"
     exit 1
   end
 end
@@ -146,13 +141,9 @@ begin
     timezone: args[:timezone]
   }
 
-  # Build behavior object
-  behavior = {type: args[:behavior_type]}
-  if args[:behavior_type] == "search"
-    behavior[:query] = args[:query]
-    behavior[:count] = args[:count] if args[:count]
-    behavior[:mode] = args[:behavior_mode] || "append"
-  end
+  # Build behavior object as the spec defines it: {type, config}
+  config = { query: args[:query], count: args[:count], behavior: args[:behavior_mode] }.compact
+  behavior = { type: "search", config: config }
 
   # Create monitor
   monitor = client.create_monitor(
