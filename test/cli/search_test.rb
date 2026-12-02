@@ -251,6 +251,79 @@ class Exa::CLI::SearchTest < Minitest::Test
     assert_not_requested :post, "https://api.exa.ai/search"
   end
 
+  DECISIONS_JSON = '{"decision_prompt":"Answer about Mailgun, the email API company.",' \
+                   '"questions":{"sells_to_businesses":{"type":"noul","instructions":"Does Mailgun sell mainly to businesses?"},' \
+                   '"status":{"type":"choice","instructions":"What is Mailgun status today?",' \
+                   '"criteria":{"operating":"Still operating","shut_down":"Shut down"}}}}'
+
+  DECISION_ANSWERS = {
+    "sells_to_businesses" => { "type" => "noul", "noul" => 0.87 },
+    "status" => { "type" => "choice", "choice" => "acquired", "probabilities" => { "acquired" => 0.9 }, "confidence" => 0.9 },
+    "developer_focus" => { "type" => "score", "score" => 2.0, "legend" => { "2" => "strong" }, "confidence" => 0.8 },
+    "founding_year" => { "type" => "refusal" }
+  }.freeze
+
+  def test_exe_sends_decisions_from_inline_json_unchanged
+    posted_body = stub_search_with_decisions
+
+    run_exe_in_process("exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key",
+                       "--decisions", DECISIONS_JSON)
+
+    assert_equal "Answer about Mailgun, the email API company.", posted_body.call.dig("decisions", "decisionPrompt")
+    assert_equal %w[sells_to_businesses status], posted_body.call.dig("decisions", "questions").keys
+    assert_equal({ "operating" => "Still operating", "shut_down" => "Shut down" },
+                 posted_body.call.dig("decisions", "questions", "status", "criteria"))
+  end
+
+  def test_exe_reads_decisions_from_file
+    posted_body = stub_search_with_decisions
+
+    Tempfile.create(["decisions", ".json"]) do |file|
+      file.write(DECISIONS_JSON)
+      file.flush
+      run_exe_in_process("exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key",
+                         "--decisions", "@#{file.path}")
+    end
+
+    assert_equal JSON.parse(DECISIONS_JSON)["questions"], posted_body.call.dig("decisions", "questions")
+  end
+
+  def test_exe_pretty_and_text_output_show_each_decision_answer
+    stub_search_with_decisions
+    expected = ["Decisions:", "  sells_to_businesses: noul 0.87", "  status: acquired (confidence 0.9)",
+                "  developer_focus: score 2.0 (confidence 0.8)", "  founding_year: refusal"].join("\n")
+
+    %w[pretty text].each do |format|
+      stdout, = run_exe_in_process("exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key",
+                                   "--decisions", DECISIONS_JSON, "--output-format", format)
+
+      assert_includes stdout, expected, format
+    end
+  end
+
+  def test_exe_json_output_keeps_decisions
+    stub_search_with_decisions
+
+    stdout, = run_exe_in_process("exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key",
+                                 "--decisions", DECISIONS_JSON, "--output-format", "json")
+
+    assert_equal({ "answers" => DECISION_ANSWERS }, JSON.parse(stdout)["decisions"])
+  end
+
+  def test_exe_rejects_bad_or_missing_decisions_without_a_request
+    stub_request(:post, "https://api.exa.ai/search")
+
+    [["--decisions", "{bad"], ["--decisions"], ["--decisions", "@/nonexistent/decisions.json"]].each do |flags|
+      _stdout, stderr, exit_status = run_exe_in_process(
+        "exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key", *flags
+      )
+
+      assert_equal 1, exit_status, flags.inspect
+      assert_match(/\AError: --decisions/, stderr)
+    end
+    assert_not_requested :post, "https://api.exa.ai/search"
+  end
+
   def test_help_lists_new_flags
     output = `bundle exec exe/exa-ai-search --help`
 
@@ -606,6 +679,17 @@ class Exa::CLI::SearchTest < Minitest::Test
     stub_request(:post, "https://api.exa.ai/search")
       .to_return(status: 200, body: { requestId: "req_1", results: results }.to_json,
                  headers: { "Content-Type" => "application/json" })
+  end
+
+  # Stubs a search that answers four decision questions and returns a
+  # lambda that gives the parsed request body the CLI sent.
+  def stub_search_with_decisions
+    posted_body = nil
+    stub_request(:post, "https://api.exa.ai/search")
+      .with { |request| posted_body = JSON.parse(request.body) }
+      .to_return(status: 200, body: { requestId: "req_1", results: [], decisions: { answers: DECISION_ANSWERS } }.to_json,
+                 headers: { "Content-Type" => "application/json" })
+    -> { posted_body }
   end
 
   # Helper method to parse command-line arguments

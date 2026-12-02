@@ -28,6 +28,7 @@ class Exa::CLI::FlagsTableTest < Minitest::Test
     "--livecrawl-timeout" => "5000", "--max-age-hours" => "24",
     "--snapshot-as-of" => "2026-01-01T00:00:00Z", "--additional-queries" => "AI chip startups",
     "--output-schema" => '{"type":"object"}', "--user-location" => "US",
+    "--decisions" => '{"questions":{"is_public":{"type":"noul","instructions":"Is the company publicly traded?"}}}',
     "--objective" => "Find seed-stage AI infrastructure companies", "--user-identifier" => "user_42",
     "--compliance" => "hipaa", "--system-prompt" => "Prefer primary sources",
     "--ids" => "doc_1", "--api-key" => "test_key", "--output-format" => "json"

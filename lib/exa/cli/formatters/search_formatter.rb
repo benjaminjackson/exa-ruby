@@ -36,8 +36,27 @@ module Exa
           (result.notices || []).map { |notice| "Notice: #{notice['message']}" }
         end
 
+        # One line per search decision answer under a "Decisions:" header,
+        # or none when the search asked no questions. An answer type this
+        # gem does not know is shown by its type name.
+        def self.decision_lines(result)
+          answers = result.decisions&.dig("answers") || {}
+          return [] if answers.empty?
+
+          lines = answers.map do |name, answer|
+            value = case answer["type"]
+                    when "noul" then "noul #{answer['noul']}"
+                    when "choice" then "#{answer['choice']} (confidence #{answer['confidence']})"
+                    when "score" then "score #{answer['score']} (confidence #{answer['confidence']})"
+                    else answer["type"]
+                    end
+            "  #{name}: #{value}"
+          end
+          ["Decisions:", *lines]
+        end
+
         def self.format_pretty(result)
-          output = notice_lines(result)
+          output = notice_lines(result) + decision_lines(result)
           output << "" if output.any?
           result.results.each_with_index do |item, idx|
             output << "--- Result #{idx + 1} ---"
@@ -51,6 +70,8 @@ module Exa
 
         def self.format_text(result)
           output = notice_lines(result)
+          decisions = decision_lines(result)
+          output << decisions.join("\n") if decisions.any?
           result.results.each do |item|
             output << "#{item['title']}\n#{item['url']}"
           end
