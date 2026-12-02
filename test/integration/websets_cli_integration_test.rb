@@ -16,7 +16,10 @@ require "open3"
 # 2. Run: bundle exec rake test TEST=test/integration/websets_cli_integration_test.rb
 #
 # Tests are skipped in CI unless RUN_CLI_INTEGRATION_TESTS=true is set.
-# Help and error handling tests run without API calls.
+# Help and error handling tests run the command in-process with
+# run_exe_in_process, so in the normal run VCR and WebMock block any request
+# they send. With RUN_INTEGRATION_TESTS=true, test_helper.rb allows real
+# connections outside a cassette, so a request from these tests would go live.
 class WebsetsCLIIntegrationTest < Minitest::Test
   include WebsetsCleanupHelper
 
@@ -463,16 +466,12 @@ class WebsetsCLIIntegrationTest < Minitest::Test
 
   # Test error handling for invalid JSON
   def test_webset_create_invalid_json
-    command = "bundle exec exe/exa-ai webset-create " \
-              "--search 'invalid-json' " \
-              "--output-format json"
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-create", "--search", "invalid-json", "--output-format", "json")
 
-    stdout, stderr, status = run_command(command)
-
-    refute status.success?, "webset-create with invalid JSON should fail. stderr: #{stderr}, stdout: #{stdout}"
-    # Error could be in stdout or stderr
-    combined = stdout + stderr
-    assert_includes combined.downcase, "error"
+    assert_equal 1, exit_status, "webset-create with invalid JSON should fail. stderr: #{stderr}, stdout: #{stdout}"
+    # The exe turns any StandardError, VCR's blocked-request error included,
+    # into exit 1, so check that the JSON parser is what rejected the command.
+    assert_includes stderr, "Error: --search is not valid JSON"
   end
 
   # Test webset-get with non-existent ID
@@ -492,9 +491,9 @@ class WebsetsCLIIntegrationTest < Minitest::Test
 
   # Test help output for each command
   def test_webset_create_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-create --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-create", "--help")
 
-    assert status.success?, "webset-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "--search"
     assert_includes stdout, "--enrichments"
@@ -502,70 +501,70 @@ class WebsetsCLIIntegrationTest < Minitest::Test
   end
 
   def test_webset_get_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-get --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-get", "--help")
 
-    assert status.success?, "webset-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
   end
 
   def test_webset_list_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-list --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-list", "--help")
 
-    assert status.success?, "webset-list --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-list --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "--limit"
     assert_includes stdout, "--cursor"
   end
 
   def test_webset_update_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-update --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-update", "--help")
 
-    assert status.success?, "webset-update --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-update --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "--metadata"
   end
 
   def test_webset_delete_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-delete --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-delete", "--help")
 
-    assert status.success?, "webset-delete --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-delete --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "--force"
   end
 
   def test_webset_cancel_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai webset-cancel --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-cancel", "--help")
 
-    assert status.success?, "webset-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
   end
 
   # Webset search commands
   def test_webset_search_create_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai-webset-search-create --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-search-create", "--help")
 
-    assert status.success?, "webset-search-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-search-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "--query"
   end
 
   def test_webset_search_get_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai-webset-search-get --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-search-get", "--help")
 
-    assert status.success?, "webset-search-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-search-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "search_id"
   end
 
   def test_webset_search_cancel_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai-webset-search-cancel --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-search-cancel", "--help")
 
-    assert status.success?, "webset-search-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "webset-search-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "search_id"
