@@ -47,4 +47,28 @@ class Exa::CLI::WebsetCreateExeTest < Minitest::Test
     refute_includes stderr, "Unexpected error"
     assert_requested :get, "https://api.exa.ai/websets/v0/websets/webset_1", times: 1
   end
+
+  def test_wait_stops_when_webset_is_idle
+    stub_request(:post, "https://api.exa.ai/websets/v0/websets").to_return(
+      status: 200,
+      body: { id: "webset_1", object: "webset", status: "running" }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+    stub_request(:get, "https://api.exa.ai/websets/v0/websets/webset_1").to_return(
+      status: 200,
+      body: { id: "webset_1", object: "webset", status: "idle" }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+
+    stderr, exit_status = nil
+    Exa::CLI::Polling.stub(:sleep, ->(_) { raise "polled again after a terminal status" }) do
+      _stdout, stderr, exit_status = run_exe_in_process(
+        "exa-ai-webset-create", "--title", "Seed-stage climate tech companies", "--wait", "--api-key", "test_key"
+      )
+    end
+
+    assert_nil exit_status, stderr
+    assert_includes stderr, "IDLE"
+    assert_requested :get, "https://api.exa.ai/websets/v0/websets/webset_1", times: 1
+  end
 end

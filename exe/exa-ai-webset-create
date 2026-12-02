@@ -68,7 +68,7 @@ def parse_args(argv)
           --title TITLE              Title for the webset
           --metadata JSON            Custom metadata (supports @file.json)
                                      Format: {"key":"value"}
-          --wait                     Wait for webset to reach idle status
+          --wait                     Wait for webset to reach idle or paused status
           --api-key KEY              Exa API key (or set EXA_API_KEY env var)
           --output-format FMT        Output format: json, pretty, or text (default: json)
           --help, -h                 Show this help message
@@ -157,7 +157,7 @@ begin
   # Create webset
   webset = client.create_webset(**webset_params)
 
-  # If --wait flag is set, poll until webset is idle
+  # If --wait flag is set, poll until webset is idle or paused
   if args[:wait]
     $stderr.print "Creating webset... "
 

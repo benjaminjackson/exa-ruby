@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Status helpers** - these helpers checked a status that the API no longer sends, and they did not come back: `Webset#processing?`, `WebsetEnrichment#running?`, `Monitor#pending?`, `#active?` and `#paused?`, `MonitorRun#pending?`, and `WebsetSearch#failed?`. Use `Monitor#enabled?` and `#disabled?` for a monitor
 - **Websets commands follow the current CLI rules** - like every other `exa-ai` command, a flag with no value, or with another flag or `-h` as its value, stops the command with one `Error: <flag>` line, exit 1 and no request. A flag in the ID position, such as `exa-ai webset-get --bogus`, stops with `Unknown option: --bogus`. Before 0.14.0, these commands sent the next flag as the value, and `enrichment-create`, `import-create`, `import-update`, `monitor-create` and `monitor-update` printed help for `-h` anywhere on the command line, even as a flag value
 
+### Fixed
+- **`--wait` stops on canceled and paused** - with `--wait`, `exa-ai enrichment-create` now stops when the enrichment is canceled and exits 1, and `exa-ai webset-create` now stops when the webset is paused. Before, both kept polling until the 300-second timeout
+
 ## [0.15.0] - 2026-11-17
 
 ### Added
