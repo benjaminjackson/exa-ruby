@@ -408,7 +408,7 @@ monitor = client.search_monitor_create(
 monitor.webhook_secret # returned only once
 ```
 
-Keys inside `search` are converted from snake_case to camelCase the same way as for `client.search`. The values of `output_schema`, `metadata` and `decisions.questions` are sent as given.
+Keys inside `search` are converted from snake_case to camelCase the same way as for `client.search`. The values of `output_schema` and `metadata` are sent as given.
 
 ### Get, List, Update, Delete
 

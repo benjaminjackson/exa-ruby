@@ -139,7 +139,7 @@ results.results.each { |item| puts "#{item['title']}: #{item['url']}" }
 results = client.search("Mailgun company", decisions: {
   questions: { sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" } }
 })
-results.decisions&.dig("answers", "sells_to_businesses") # => {"type"=>"noul", "noul"=>0.98}
+results.decisions&.dig("answers", "sells_to_businesses") # => {"type"=>"noul", "noul"=>1}
 
 # Find similar content (deprecated: prefer search with a query that describes the page)
 similar = client.find_similar("https://arxiv.org/abs/2307.06435")

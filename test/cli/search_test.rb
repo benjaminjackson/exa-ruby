@@ -269,10 +269,9 @@ class Exa::CLI::SearchTest < Minitest::Test
     run_exe_in_process("exa-ai-search", "Mailgun (https://www.mailgun.com) company", "--api-key", "test_key",
                        "--decisions", DECISIONS_JSON)
 
-    assert_equal "Answer about Mailgun, the email API company.", posted_body.call.dig("decisions", "decisionPrompt")
-    assert_equal %w[sells_to_businesses status], posted_body.call.dig("decisions", "questions").keys
-    assert_equal({ "operating" => "Still operating", "shut_down" => "Shut down" },
-                 posted_body.call.dig("decisions", "questions", "status", "criteria"))
+    expected = { "decisionPrompt" => "Answer about Mailgun, the email API company.",
+                 "questions" => JSON.parse(DECISIONS_JSON)["questions"] }
+    assert_equal expected, posted_body.call["decisions"]
   end
 
   def test_exe_reads_decisions_from_file
