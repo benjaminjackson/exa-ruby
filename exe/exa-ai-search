@@ -44,6 +44,7 @@ def print_help
       --additional-queries QUERY   Additional search queries (repeatable)
       --output-schema JSON         JSON schema for output structure (@file syntax)
                                    Required to get synthesized 'output' from deep/deep-reasoning
+      --decisions JSON             Typed questions answered from the results (@file syntax)
       --user-location LOC          User location: ISO country code (US), or a JSON
                                    object with country, latitude, longitude
                                    (@file syntax)
@@ -68,6 +69,7 @@ def print_help
       exa-ai search "machine learning" --num-results 5 --type deep
       exa-ai search "Latest LLM research" --category publication
       exa-ai search "AI startups" --category company
+      exa-ai search "Mailgun company" --decisions '{"questions":{"is_public":{"type":"noul","instructions":"Is Mailgun publicly traded?"}}}'
       exa-ai search "Dario Amodei" --category people
       exa-ai search "AI research" --include-domains arxiv.org,scholar.google.com
       exa-ai search "tutorials" --output-format pretty
@@ -120,6 +122,7 @@ begin
   search_params[:exclude_text] = args[:exclude_text] if args[:exclude_text]
   search_params[:additional_queries] = args[:additional_queries] if args[:additional_queries]
   search_params[:output_schema] = args[:output_schema] if args[:output_schema]
+  search_params[:decisions] = args[:decisions] if args[:decisions]
   search_params[:user_location] = args[:user_location] if args[:user_location]
   search_params[:system_prompt] = args[:system_prompt] if args[:system_prompt]
   search_params[:moderation] = args[:moderation] if args[:moderation]

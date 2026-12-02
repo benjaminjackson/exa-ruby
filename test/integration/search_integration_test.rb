@@ -355,6 +355,40 @@ class SearchIntegrationTest < Minitest::Test
     end
   end
 
+  def test_search_with_decisions
+    VCR.use_cassette("search_with_decisions") do
+      client = Exa::Client.new(api_key: ENV["EXA_API_KEY"])
+
+      result = client.search(
+        "Mailgun (https://www.mailgun.com) company",
+        num_results: 5,
+        highlights: true,
+        decisions: {
+          decision_prompt: "Answer about Mailgun, the company at https://www.mailgun.com. Ignore other companies with a similar name.",
+          questions: {
+            status: {
+              type: "choice",
+              instructions: "What is Mailgun's status today?",
+              criteria: {
+                operating: "Still operating as an independent company, private or public",
+                acquired: "Acquired by or merged into another company",
+                shut_down: "Shut down or stopped operating"
+              }
+            },
+            sells_to_businesses: {
+              type: "noul",
+              instructions: "Does Mailgun sell mainly to businesses rather than to consumers?"
+            }
+          }
+        }
+      )
+
+      answers = result.decisions["answers"]
+      assert_equal %w[sells_to_businesses status], answers.keys.sort
+      answers.each_value { |answer| assert_includes %w[choice noul refusal], answer["type"] }
+    end
+  end
+
   # Test user_location conversion
   def test_search_with_user_location
     VCR.use_cassette("search_with_user_location") do

@@ -74,7 +74,8 @@ module Exa
           output: body["output"],
           warnings: body["warnings"],
           notices: body["notices"],
-          search_time: body["searchTime"]
+          search_time: body["searchTime"],
+          decisions: body["decisions"]
         )
       end
 

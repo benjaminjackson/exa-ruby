@@ -67,6 +67,7 @@ module Exa
         { flag: "--snapshot-as-of", api_field: "contents.snapshotAsOf", deprecated: false, replacement: nil, reason: nil },
         { flag: "--additional-queries", api_field: "additionalQueries", deprecated: false, replacement: nil, reason: nil },
         { flag: "--output-schema", api_field: "outputSchema", deprecated: false, replacement: nil, reason: nil },
+        { flag: "--decisions", api_field: "decisions", deprecated: false, replacement: nil, reason: nil },
         { flag: "--user-location", api_field: "userLocation", deprecated: false, replacement: nil, reason: nil },
         { flag: "--objective", api_field: "objective", deprecated: false, replacement: nil, reason: nil },
         { flag: "--user-identifier", api_field: "userIdentifier", deprecated: false, replacement: nil, reason: nil },
@@ -184,6 +185,9 @@ module Exa
             i += 2
           when "--output-schema"
             @args[:output_schema] = Exa::CLI::Base.parse_json_or_file("--output-schema", @argv[i + 1])
+            i += 2
+          when "--decisions"
+            @args[:decisions] = Exa::CLI::Base.parse_json_or_file("--decisions", @argv[i + 1])
             i += 2
           when "--user-location"
             @args[:user_location] = self.class.parse_user_location(Exa::CLI::Base.text_value("--user-location", @argv[i + 1]))

@@ -64,6 +64,29 @@ class SearchStreamTest < Minitest::Test
     assert_equal true, posted_body.dig("contents", "text")
   end
 
+  def test_call_sends_decision_questions_as_given_and_yields_answers_on_done_chunk
+    answers = { "answers" => { "sells_to_businesses" => { "type" => "noul", "noul" => 0.91 } } }
+    posted_body = nil
+    stub_request(:post, "https://api.exa.ai/search")
+      .with { |request| posted_body = JSON.parse(request.body) }
+      .to_return(
+        status: 200,
+        body: "data: #{JSON.generate({ 'type' => 'done', 'decisions' => answers })}\n\ndata: [DONE]\n\n",
+        headers: { "Content-Type" => "text/event-stream" }
+      )
+
+    chunks = []
+    Exa::Services::SearchStream.new(
+      Exa::Connection.build(api_key: "test_key"),
+      query: "Who led the latest Mailgun funding round?",
+      output_schema: OUTPUT_SCHEMA,
+      decisions: { questions: { sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" } } }
+    ).call { |chunk| chunks << chunk }
+
+    assert_equal ["sells_to_businesses"], posted_body.dig("decisions", "questions").keys
+    assert_equal answers, chunks.last["decisions"]
+  end
+
   def test_call_sends_exa_beta_header_for_dynamic_highlights
     stub_request(:post, "https://api.exa.ai/search")
       .to_return(status: 200, body: "data: [DONE]\n\n", headers: { "Content-Type" => "text/event-stream" })

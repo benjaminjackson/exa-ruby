@@ -10,6 +10,9 @@ module Exa
     #   may be an empty string; do not branch on it.
     # - search_type: searchType is not in the API spec.
     # - context: deprecated. Use the highlights or text of each result.
+    #
+    # decisions holds the API's decisions object as returned: answers maps
+    # each question name to its answer. Use decisions&.dig("answers", name).
     class SearchResult < Struct.new(
       :results,
       :request_id,
@@ -21,10 +24,11 @@ module Exa
       :warnings,
       :notices,
       :search_time,
+      :decisions,
       keyword_init: true
     )
       def initialize(results:, request_id: nil, resolved_search_type: nil, search_type: nil, context: nil, cost_dollars: nil, output: nil,
-                     warnings: nil, notices: nil, search_time: nil)
+                     warnings: nil, notices: nil, search_time: nil, decisions: nil)
         super
         freeze
       end

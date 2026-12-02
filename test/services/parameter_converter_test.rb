@@ -111,4 +111,16 @@ class ParameterConverterTest < Minitest::Test
 
     assert_equal({ "userLocation" => "US", "query" => "Series A climate tech startups" }, result)
   end
+
+  def test_convert_keeps_decision_question_names_and_choice_options_as_given
+    questions = {
+      sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" },
+      status: { type: "choice", instructions: "What is Mailgun's status today?",
+                criteria: { operating: "Still operating", shut_down: "Shut down or stopped operating" } }
+    }
+
+    result = convert(decisions: { decision_prompt: "Answer about Mailgun, the email API company.", questions: questions })
+
+    assert_equal({ decisions: { decisionPrompt: "Answer about Mailgun, the email API company.", questions: questions } }, result)
+  end
 end

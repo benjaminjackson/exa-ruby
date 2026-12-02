@@ -101,6 +101,39 @@ results.search_time  # milliseconds
 
 The CLI prints warnings to stderr and shows notices in `pretty` and `text` output.
 
+### Search Decisions
+
+Pass `decisions:` to ask typed questions that the API answers from the search results. Each question has a `type` (`noul`, `choice` or `score`), `instructions` and, for `choice` and `score`, `criteria`. `decision_prompt` is optional context for every question.
+
+```ruby
+results = client.search(
+  "Mailgun (https://www.mailgun.com) company",
+  highlights: true,
+  decisions: {
+    decision_prompt: "Answer about Mailgun, the company at https://www.mailgun.com.",
+    questions: {
+      status: {
+        type: "choice",
+        instructions: "What is Mailgun's status today?",
+        criteria: { operating: "Still operating", acquired: "Acquired by another company", shut_down: "Shut down" }
+      },
+      sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" }
+    }
+  }
+)
+results.decisions&.dig("answers", "status")
+# => {"type"=>"choice", "choice"=>"acquired", "probabilities"=>{...}, "confidence"=>0.99}
+```
+
+`decision_prompt` is sent as `decisionPrompt`. Question names and the keys of `criteria` are sent exactly as given, so the answers come back under the same names. `results.decisions` is the API's `decisions` object as returned. Each entry in `answers` is one of:
+
+- `{"type"=>"noul", "noul"=>0.87}`: the probability that the answer is yes
+- `{"type"=>"choice", "choice"=>"acquired", "probabilities"=>{...}, "confidence"=>0.9}`
+- `{"type"=>"score", "score"=>3, "legend"=>{...}, "probabilities"=>{...}, "confidence"=>0.8}`
+- `{"type"=>"refusal"}`: the results do not cover the question. This is a normal answer, not an error
+
+With `search_stream`, the answers arrive on the `done` chunk under `"decisions"`. The gem does not check the question limits; the API enforces them. `compliance: "hipaa"` together with `decisions`, and requests in the EU region (`FEATURE_UNAVAILABLE_IN_REGION`), get a 400 and raise `Exa::BadRequest`.
+
 ### Dynamic Highlights
 
 ```ruby

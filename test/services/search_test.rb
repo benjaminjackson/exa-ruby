@@ -159,6 +159,50 @@ class SearchTest < Minitest::Test
     assert_equal output_data, result.output
   end
 
+  DECISION_ANSWERS = {
+    "sells_to_businesses" => { "type" => "noul", "noul" => 0.87 },
+    "status" => { "type" => "choice", "choice" => "acquired", "probabilities" => { "acquired" => 0.9, "shut_down" => 0.1 }, "confidence" => 0.9 },
+    "developer_focus" => { "type" => "score", "score" => 2, "legend" => { "0" => "none", "1" => "some", "2" => "strong" },
+                           "probabilities" => { "2" => 0.8 }, "confidence" => 0.8 },
+    "founding_year" => { "type" => "refusal" },
+    "headcount_band" => { "type" => "range", "low" => 100 }
+  }.freeze
+
+  def test_call_sends_decisions_and_returns_every_answer_as_given
+    stub_request(:post, "https://api.exa.ai/search")
+      .with(body: hash_including(
+        "decisions" => {
+          "decisionPrompt" => "Answer about Mailgun, the email API company.",
+          "questions" => {
+            "sells_to_businesses" => { "type" => "noul", "instructions" => "Does Mailgun sell mainly to businesses?" },
+            "status" => { "type" => "choice", "instructions" => "What is Mailgun's status today?",
+                          "criteria" => { "operating" => "Still operating", "shut_down" => "Shut down or stopped operating" } }
+          }
+        }
+      ))
+      .to_return(
+        status: 200,
+        body: { results: [], requestId: "abc123", decisions: { answers: DECISION_ANSWERS } }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      )
+
+    result = Exa::Services::Search.new(
+      @connection,
+      query: "Mailgun (https://www.mailgun.com) company",
+      decisions: {
+        decision_prompt: "Answer about Mailgun, the email API company.",
+        questions: {
+          sells_to_businesses: { type: "noul", instructions: "Does Mailgun sell mainly to businesses?" },
+          status: { type: "choice", instructions: "What is Mailgun's status today?",
+                    criteria: { operating: "Still operating", shut_down: "Shut down or stopped operating" } }
+        }
+      }
+    ).call
+
+    assert_equal({ "answers" => DECISION_ANSWERS }, result.decisions)
+    assert_equal({ "answers" => DECISION_ANSWERS }, result.to_h[:decisions])
+  end
+
   def test_call_output_is_nil_when_absent
     stub_request(:post, "https://api.exa.ai/search")
       .to_return(
