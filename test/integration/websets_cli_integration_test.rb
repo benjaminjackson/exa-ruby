@@ -17,7 +17,9 @@ require "open3"
 #
 # Tests are skipped in CI unless RUN_CLI_INTEGRATION_TESTS=true is set.
 # Help and error handling tests run the command in-process with
-# run_exe_in_process, so VCR and WebMock block any request they send.
+# run_exe_in_process, so in the normal run VCR and WebMock block any request
+# they send. With RUN_INTEGRATION_TESTS=true, test_helper.rb allows real
+# connections outside a cassette, so a request from these tests would go live.
 class WebsetsCLIIntegrationTest < Minitest::Test
   include WebsetsCleanupHelper
 
