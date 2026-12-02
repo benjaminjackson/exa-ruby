@@ -15,6 +15,23 @@ module Exa
       :updated_at,
       keyword_init: true
     ) do
+      # Build from a raw API response body (camelCase keys).
+      def self.from_response(body)
+        new(
+          id: body["id"],
+          object: body["object"],
+          status: body["status"],
+          webset_id: body["websetId"],
+          cadence: body["cadence"],
+          behavior: body["behavior"],
+          last_run: body["lastRun"],
+          next_run_at: body["nextRunAt"],
+          metadata: body["metadata"],
+          created_at: body["createdAt"],
+          updated_at: body["updatedAt"]
+        )
+      end
+
       def freeze
         super
         cadence.freeze if cadence

@@ -12,21 +12,7 @@ module Exa
 
           def call
             response = @connection.delete("/websets/v0/monitors/#{@id}")
-            body = response.body
-
-            Resources::Monitor.new(
-              id: body["id"],
-              object: body["object"],
-              status: body["status"],
-              webset_id: body["websetId"],
-              cadence: body["cadence"],
-              behavior: body["behavior"],
-              last_run: body["lastRun"],
-              next_run_at: body["nextRunAt"],
-              metadata: body["metadata"],
-              created_at: body["createdAt"],
-              updated_at: body["updatedAt"]
-            )
+            Resources::Monitor.from_response(response.body)
           end
         end
       end
