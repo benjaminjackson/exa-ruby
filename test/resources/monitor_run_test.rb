@@ -25,16 +25,6 @@ class MonitorRunTest < Minitest::Test
     assert_nil run.failed_reason
   end
 
-  def test_pending_returns_true_when_status_is_pending
-    run = Exa::Resources::MonitorRun.new(status: "pending")
-    assert run.pending?
-  end
-
-  def test_pending_returns_false_when_status_is_not_pending
-    run = Exa::Resources::MonitorRun.new(status: "running")
-    refute run.pending?
-  end
-
   def test_running_returns_true_when_status_is_running
     run = Exa::Resources::MonitorRun.new(status: "running")
     assert run.running?
@@ -100,5 +90,12 @@ class MonitorRunTest < Minitest::Test
         assert_equal other == status, resource.public_send("#{other}?"), "#{other}? with status #{status}"
       end
     end
+  end
+
+  def test_keeps_type_and_canceled_at
+    run = Exa::Resources::MonitorRun.new(status: "canceled", type: "refresh", canceled_at: "2026-12-02T10:00:00Z")
+
+    assert_equal "refresh", run.to_h[:type]
+    assert_equal "2026-12-02T10:00:00Z", run.to_h[:canceled_at]
   end
 end

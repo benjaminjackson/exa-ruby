@@ -25,6 +25,7 @@ module Exa
       def convert_key(key)
         case key
         when :external_id then :externalId
+        when :max_people_per_company then :maxPeoplePerCompany
         else
           key
         end

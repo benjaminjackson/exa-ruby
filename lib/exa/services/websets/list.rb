@@ -10,6 +10,11 @@ module Exa
         end
 
         def call
+          search = @params[:search]
+          if search && !(search.is_a?(String) && search.length.between?(2, 50))
+            raise ArgumentError, "search must be a String of 2 to 50 characters"
+          end
+
           response = @connection.get("/websets/v0/websets", @params)
           body = response.body
 

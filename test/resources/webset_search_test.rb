@@ -18,4 +18,11 @@ class WebsetSearchTest < Minitest::Test
 
     assert resource.in_progress?
   end
+
+  def test_keeps_max_people_per_company
+    resource = Exa::Resources::WebsetSearch.new(id: "ws_search_1", object: "webset_search", status: "pending", max_people_per_company: 2)
+
+    assert_equal 2, resource.max_people_per_company
+    assert_equal 2, resource.to_h[:max_people_per_company]
+  end
 end

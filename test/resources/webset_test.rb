@@ -87,15 +87,22 @@ module Exa
         assert_equal "value", webset.metadata["custom_field"]
       end
 
-      def test_status_helpers
-        idle_webset = Webset.new(id: "ws_1", object: "webset", status: "idle")
-        processing_webset = Webset.new(id: "ws_2", object: "webset", status: "processing")
-
-        assert idle_webset.idle?
-        refute idle_webset.processing?
-
-        assert processing_webset.processing?
-        refute processing_webset.idle?
+      # Every value of the spec status enum has a helper that is true only for that value.
+      def test_each_spec_status_has_a_helper
+        %w[idle pending running paused].each do |status|
+          webset = Webset.new(id: "ws_1", object: "webset", status: status)
+      
+          %w[idle pending running paused].each do |other|
+            assert_equal other == status, webset.public_send("#{other}?"), "#{other}? with status #{status}"
+          end
+        end
+      end
+      
+      def test_dashboard_url_is_kept_and_in_to_h
+        webset = Webset.new(id: "ws_1", object: "webset", status: "idle", dashboard_url: "https://websets.exa.ai/ws_1")
+      
+        assert_equal "https://websets.exa.ai/ws_1", webset.dashboard_url
+        assert_equal "https://websets.exa.ai/ws_1", webset.to_h[:dashboard_url]
       end
 
       def test_to_h_returns_hash_representation

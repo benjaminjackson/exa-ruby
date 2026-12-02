@@ -21,6 +21,9 @@ module Exa
               webset_id: body["websetId"],
               cadence: body["cadence"],
               behavior: body["behavior"],
+              last_run: body["lastRun"],
+              next_run_at: body["nextRunAt"],
+              metadata: body["metadata"],
               created_at: body["createdAt"],
               updated_at: body["updatedAt"]
             )

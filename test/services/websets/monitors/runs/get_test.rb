@@ -141,6 +141,20 @@ module Exa
                 service.call
               end
             end
+
+            def test_call_maps_type_and_canceled_at
+              stub_request(:get, "https://api.exa.ai/websets/v0/monitors/#{@monitor_id}/runs/#{@run_id}")
+                .to_return(
+                  status: 200,
+                  body: { id: @run_id, object: "monitor_run", monitorId: @monitor_id, status: "canceled", type: "refresh", canceledAt: "2026-12-02T10:00:00Z" }.to_json,
+                  headers: { "Content-Type" => "application/json" }
+                )
+
+              result = Get.new(@connection, monitor_id: @monitor_id, id: @run_id).call
+
+              assert_equal "refresh", result.type
+              assert_equal "2026-12-02T10:00:00Z", result.canceled_at
+            end
           end
         end
       end

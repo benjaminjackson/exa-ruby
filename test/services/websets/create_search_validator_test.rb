@@ -354,4 +354,30 @@ class CreateSearchValidatorTest < Minitest::Test
 
     assert_match(/relationship\]\[:limit\] must be an Integer between 1 and 10/i, error.message)
   end
+
+  def test_raises_when_query_is_missing
+    error = assert_raises(ArgumentError) do
+      Exa::Services::Websets::CreateSearchValidator.validate!({ count: 5 })
+    end
+
+    assert_match(/query is required/, error.message)
+  end
+
+  def test_raises_when_count_is_missing
+    error = assert_raises(ArgumentError) do
+      Exa::Services::Websets::CreateSearchValidator.validate!({ query: "Series A fintech startups in Europe" })
+    end
+
+    assert_match(/count is required/, error.message)
+  end
+
+  def test_raises_when_max_people_per_company_is_below_1
+    error = assert_raises(ArgumentError) do
+      Exa::Services::Websets::CreateSearchValidator.validate!(
+        { query: "CTOs at Series A AI infrastructure startups", count: 5, max_people_per_company: 0 }
+      )
+    end
+
+    assert_match(/max_people_per_company/, error.message)
+  end
 end

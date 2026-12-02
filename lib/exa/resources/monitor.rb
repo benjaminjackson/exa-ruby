@@ -8,6 +8,9 @@ module Exa
       :webset_id,
       :cadence,
       :behavior,
+      :last_run,
+      :next_run_at,
+      :metadata,
       :created_at,
       :updated_at,
       keyword_init: true
@@ -27,18 +30,6 @@ module Exa
         status == "disabled"
       end
 
-      def pending?
-        status == "pending"
-      end
-
-      def active?
-        status == "active"
-      end
-
-      def paused?
-        status == "paused"
-      end
-
       def to_h
         {
           id: id,
@@ -47,6 +38,9 @@ module Exa
           webset_id: webset_id,
           cadence: cadence,
           behavior: behavior,
+          last_run: last_run,
+          next_run_at: next_run_at,
+          metadata: metadata,
           created_at: created_at,
           updated_at: updated_at
         }.compact

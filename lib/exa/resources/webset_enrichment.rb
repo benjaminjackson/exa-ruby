@@ -46,10 +46,6 @@ module Exa
         status == "pending"
       end
 
-      def running?
-        status == "running"
-      end
-
       def completed?
         status == "completed"
       end

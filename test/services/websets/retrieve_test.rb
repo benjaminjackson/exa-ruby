@@ -99,6 +99,19 @@ module Exa
             service.call
           end
         end
+
+        def test_call_maps_dashboard_url
+          stub_request(:get, "https://api.exa.ai/websets/v0/websets/ws_123")
+            .to_return(
+              status: 200,
+              body: { id: "ws_123", object: "webset", status: "idle", dashboardUrl: "https://websets.exa.ai/ws_123" }.to_json,
+              headers: { "Content-Type" => "application/json" }
+            )
+
+          result = Retrieve.new(@connection, id: "ws_123").call
+
+          assert_equal "https://websets.exa.ai/ws_123", result.dashboard_url
+        end
       end
     end
   end

@@ -21,6 +21,7 @@ module Exa
       :created_at,
       :updated_at,
       :items,
+      :dashboard_url,
       keyword_init: true
     )
       def initialize(
@@ -37,7 +38,8 @@ module Exa
         metadata: nil,
         created_at: nil,
         updated_at: nil,
-        items: nil
+        items: nil,
+        dashboard_url: nil
       )
         super
         freeze
@@ -59,10 +61,6 @@ module Exa
         status == "paused"
       end
 
-      def processing?
-        status == "processing"
-      end
-
       def to_h
         {
           id: id,
@@ -78,7 +76,8 @@ module Exa
           metadata: metadata,
           created_at: created_at,
           updated_at: updated_at,
-          items: items
+          items: items,
+          dashboard_url: dashboard_url
         }.compact
       end
     end

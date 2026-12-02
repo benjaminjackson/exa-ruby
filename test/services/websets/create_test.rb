@@ -726,4 +726,21 @@ class WebsetsCreateTest < Minitest::Test
     assert_equal 1, result.enrichments.length
     @connection.verify
   end
+
+  def test_call_sends_nested_max_people_per_company_as_camel_case_and_maps_dashboard_url
+    stub_request(:post, "https://api.exa.ai/websets/v0/websets")
+      .with(body: { search: { query: "CTOs at Series A AI infrastructure startups", count: 5, maxPeoplePerCompany: 1 } }.to_json)
+      .to_return(
+        status: 200,
+        body: { id: "ws_1", object: "webset", status: "pending", dashboardUrl: "https://websets.exa.ai/ws_1" }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      )
+
+    result = Exa::Services::Websets::Create.new(
+      Exa::Connection.build(api_key: "test_key"),
+      search: { query: "CTOs at Series A AI infrastructure startups", count: 5, max_people_per_company: 1 }
+    ).call
+
+    assert_equal "https://websets.exa.ai/ws_1", result.dashboard_url
+  end
 end

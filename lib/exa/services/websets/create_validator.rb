@@ -13,7 +13,6 @@ module Exa
 
         class << self
           def validate!(params)
-            validate_has_search_or_import!(params)
             validate_search!(params[:search]) if params[:search]
             validate_import!(params[:import]) if params[:import]
             validate_enrichments!(params[:enrichments]) if params[:enrichments]
@@ -26,12 +25,6 @@ module Exa
 
           private
 
-          def validate_has_search_or_import!(params)
-            return if params[:search] || params[:import]
-
-            raise ArgumentError, "At least one of :search or :import is required"
-          end
-
           def validate_search!(search)
             raise ArgumentError, "search must be a Hash" unless search.is_a?(Hash)
             raise ArgumentError, "search[:query] is required" unless search[:query]
@@ -40,10 +33,15 @@ module Exa
             raise ArgumentError, "search[:query] cannot exceed 5000 characters" if search[:query].length > 5000
 
             validate_count!(search[:count]) if search[:count]
+            validate_max_people_per_company!(search[:max_people_per_company]) if search.key?(:max_people_per_company)
             validate_entity!(search[:entity]) if search[:entity]
             validate_criteria!(search[:criteria]) if search[:criteria]
             validate_scope!(search[:scope]) if search[:scope]
             validate_exclude_list!(search[:exclude]) if search[:exclude]
+          end
+
+          def validate_max_people_per_company!(value)
+            raise ArgumentError, "search[:max_people_per_company] must be an Integer of at least 1" unless value.is_a?(Integer) && value >= 1
           end
 
           def validate_count!(count)
@@ -162,7 +160,6 @@ module Exa
           def validate_title!(title)
             raise ArgumentError, "title must be a String" unless title.is_a?(String)
             raise ArgumentError, "title cannot be empty" if title.strip.empty?
-            raise ArgumentError, "title cannot exceed 1000 characters" if title.length > 1000
           end
 
           def validate_metadata!(metadata)

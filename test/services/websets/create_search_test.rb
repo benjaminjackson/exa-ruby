@@ -304,7 +304,8 @@ module Exa
           service = CreateSearch.new(
             @connection,
             webset_id: @webset_id,
-            query: "test"
+            query: "Series A fintech startups in Europe",
+            count: 10
           )
           result = service.call
 
@@ -326,7 +327,8 @@ module Exa
           service = CreateSearch.new(
             @connection,
             webset_id: @webset_id,
-            query: "test"
+            query: "Series A fintech startups in Europe",
+            count: 10
           )
 
           assert_raises(Exa::Unauthorized) do
@@ -345,7 +347,8 @@ module Exa
           service = CreateSearch.new(
             @connection,
             webset_id: "nonexistent",
-            query: "test"
+            query: "Series A fintech startups in Europe",
+            count: 10
           )
 
           assert_raises(Exa::NotFound) do
@@ -364,12 +367,30 @@ module Exa
           service = CreateSearch.new(
             @connection,
             webset_id: @webset_id,
-            query: "test"
+            query: "Series A fintech startups in Europe",
+            count: 10
           )
 
           assert_raises(Exa::InternalServerError) do
             service.call
           end
+        end
+
+        def test_call_sends_max_people_per_company_as_camel_case_and_maps_it_back
+          stub_request(:post, "https://api.exa.ai/websets/v0/websets/#{@webset_id}/searches")
+            .with(body: { query: "CTOs at Series A AI infrastructure startups", count: 5, maxPeoplePerCompany: 1, recall: true }.to_json)
+            .to_return(
+              status: 200,
+              body: { id: "wsearch_1", object: "webset_search", status: "created", count: 5, maxPeoplePerCompany: 1 }.to_json,
+              headers: { "Content-Type" => "application/json" }
+            )
+
+          result = CreateSearch.new(
+            @connection, webset_id: @webset_id,
+            query: "CTOs at Series A AI infrastructure startups", count: 5, max_people_per_company: 1, recall: true
+          ).call
+
+          assert_equal 1, result.max_people_per_company
         end
       end
     end

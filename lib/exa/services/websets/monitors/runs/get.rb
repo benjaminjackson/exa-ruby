@@ -22,11 +22,13 @@ module Exa
                 object: body["object"],
                 monitor_id: body["monitorId"],
                 status: body["status"],
+                type: body["type"],
                 created_at: body["createdAt"],
                 updated_at: body["updatedAt"],
                 completed_at: body["completedAt"],
                 failed_at: body["failedAt"],
-                failed_reason: body["failedReason"]
+                failed_reason: body["failedReason"],
+                canceled_at: body["canceledAt"]
               )
             end
           end

@@ -26,6 +26,7 @@ module Exa
             id: body["id"],
             object: body["object"],
             status: body["status"],
+            dashboard_url: body["dashboardUrl"],
             external_id: body["externalId"],
             title: body["title"],
             searches: body["searches"],

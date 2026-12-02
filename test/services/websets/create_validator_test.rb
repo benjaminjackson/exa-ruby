@@ -27,15 +27,29 @@ class WebsetsCreateValidatorTest < Minitest::Test
     Exa::Services::Websets::CreateValidator.validate!(params)
   end
 
-  def test_raises_when_missing_search_and_import
-    params = {}
+def test_accepts_params_without_search_or_import
+  Exa::Services::Websets::CreateValidator.validate!({ title: "Seed-stage climate tech companies" })
+end
 
-    error = assert_raises(ArgumentError) do
-      Exa::Services::Websets::CreateValidator.validate!(params)
-    end
+def test_accepts_a_title_longer_than_1000_characters
+  Exa::Services::Websets::CreateValidator.validate!({ title: "a" * 1001 })
+end
 
-    assert_match(/:search or :import/i, error.message)
+def test_accepts_max_people_per_company_in_search
+  Exa::Services::Websets::CreateValidator.validate!(
+    { search: { query: "CTOs at Series A AI infrastructure startups", count: 5, max_people_per_company: 1 } }
+  )
+end
+
+def test_raises_when_max_people_per_company_is_below_1
+  error = assert_raises(ArgumentError) do
+    Exa::Services::Websets::CreateValidator.validate!(
+      { search: { query: "CTOs at Series A AI infrastructure startups", count: 5, max_people_per_company: 0 } }
+    )
   end
+
+  assert_match(/max_people_per_company/, error.message)
+end
 
   def test_raises_when_search_missing_query
     params = {
@@ -594,16 +608,4 @@ class WebsetsCreateValidatorTest < Minitest::Test
     assert_match(/title cannot be empty/i, error.message)
   end
 
-  def test_raises_when_title_exceeds_max_length
-    params = {
-      search: { query: "test", count: 10 },
-      title: "a" * 1001
-    }
-
-    error = assert_raises(ArgumentError) do
-      Exa::Services::Websets::CreateValidator.validate!(params)
-    end
-
-    assert_match(/1000 characters/i, error.message)
-  end
 end

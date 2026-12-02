@@ -11,8 +11,9 @@ module Exa
 
         class << self
           def validate!(params)
-            validate_query!(params[:query]) if params[:query]
-            validate_count!(params[:count]) if params[:count]
+            validate_query!(params[:query])
+            validate_count!(params[:count])
+            validate_max_people_per_company!(params[:max_people_per_company]) if params.key?(:max_people_per_company)
             validate_entity!(params[:entity]) if params[:entity]
             validate_criteria!(params[:criteria]) if params[:criteria]
             validate_scope!(params[:scope]) if params[:scope]
@@ -24,12 +25,18 @@ module Exa
           private
 
           def validate_query!(query)
+            raise ArgumentError, "query is required" if query.nil?
             raise ArgumentError, "query must be a String" unless query.is_a?(String)
             raise ArgumentError, "query cannot be empty" if query.strip.empty?
             raise ArgumentError, "query cannot exceed 5000 characters" if query.length > 5000
           end
 
+          def validate_max_people_per_company!(value)
+            raise ArgumentError, "max_people_per_company must be an Integer of at least 1" unless value.is_a?(Integer) && value >= 1
+          end
+
           def validate_count!(count)
+            raise ArgumentError, "count is required" if count.nil?
             raise ArgumentError, "count must be a positive Integer" unless count.is_a?(Integer) && count > 0
           end
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "create_search_validator"
+require_relative "../websets_parameter_converter"
 
 module Exa
   module Services
@@ -17,7 +18,7 @@ module Exa
 
           response = @connection.post(
             "/websets/v0/websets/#{@webset_id}/searches",
-            @params
+            WebsetsParameterConverter.convert(@params)
           )
           body = response.body
 
@@ -30,6 +31,7 @@ module Exa
             entity: body["entity"],
             criteria: body["criteria"],
             count: body["count"],
+            max_people_per_company: body["maxPeoplePerCompany"],
             behavior: body["behavior"],
             exclude: body["exclude"],
             scope: body["scope"],

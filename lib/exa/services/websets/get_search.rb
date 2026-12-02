@@ -25,6 +25,7 @@ module Exa
             entity: body["entity"],
             criteria: body["criteria"],
             count: body["count"],
+            max_people_per_company: body["maxPeoplePerCompany"],
             behavior: body["behavior"],
             exclude: body["exclude"],
             scope: body["scope"],

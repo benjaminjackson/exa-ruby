@@ -45,7 +45,7 @@ module Exa
                     {
                       id: "mon_123",
                       object: "monitor",
-                      status: "active",
+                      status: "enabled",
                       websetId: "ws_abc",
                       cadence: {
                         cron: "0 0 * * *",

@@ -6,11 +6,13 @@ module Exa
       :object,
       :monitor_id,
       :status,
+      :type,
       :created_at,
       :updated_at,
       :completed_at,
       :failed_at,
       :failed_reason,
+      :canceled_at,
       keyword_init: true
     ) do
       def freeze
@@ -24,10 +26,6 @@ module Exa
 
       def canceled?
         status == "canceled"
-      end
-
-      def pending?
-        status == "pending"
       end
 
       def running?
@@ -48,11 +46,13 @@ module Exa
           object: object,
           monitor_id: monitor_id,
           status: status,
+          type: type,
           created_at: created_at,
           updated_at: updated_at,
           completed_at: completed_at,
           failed_at: failed_at,
-          failed_reason: failed_reason
+          failed_reason: failed_reason,
+          canceled_at: canceled_at
         }.compact
       end
     end

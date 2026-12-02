@@ -83,7 +83,9 @@ class Exa::CLI::WebsetSearchCreateTest < Minitest::Test
 
   # Runs exa-ai-webset-search-create in-process with the given flags.
   # Returns the parsed body of the request it sends, stderr and stdout.
+  # The API requires a count, so one is added unless the test gives its own.
   def post_search(*flags)
+    flags = ["--count", "25", *flags] unless flags.include?("--count")
     posted_body = nil
     stub_request(:post, SEARCHES_URL)
       .with { |request| posted_body = JSON.parse(request.body) }

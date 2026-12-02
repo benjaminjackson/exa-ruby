@@ -23,36 +23,6 @@ class MonitorTest < Minitest::Test
     assert_equal "2025-01-15T10:00:00Z", monitor.updated_at
   end
 
-  def test_pending_returns_true_when_status_is_pending
-    monitor = Exa::Resources::Monitor.new(status: "pending")
-    assert monitor.pending?
-  end
-
-  def test_pending_returns_false_when_status_is_not_pending
-    monitor = Exa::Resources::Monitor.new(status: "active")
-    refute monitor.pending?
-  end
-
-  def test_active_returns_true_when_status_is_active
-    monitor = Exa::Resources::Monitor.new(status: "active")
-    assert monitor.active?
-  end
-
-  def test_active_returns_false_when_status_is_not_active
-    monitor = Exa::Resources::Monitor.new(status: "pending")
-    refute monitor.active?
-  end
-
-  def test_paused_returns_true_when_status_is_paused
-    monitor = Exa::Resources::Monitor.new(status: "paused")
-    assert monitor.paused?
-  end
-
-  def test_paused_returns_false_when_status_is_not_paused
-    monitor = Exa::Resources::Monitor.new(status: "active")
-    refute monitor.paused?
-  end
-
   def test_to_h_returns_compact_hash_with_all_fields
     monitor = Exa::Resources::Monitor.new(
       id: "mon_123",
@@ -86,5 +56,18 @@ class MonitorTest < Minitest::Test
         assert_equal other == status, resource.public_send("#{other}?"), "#{other}? with status #{status}"
       end
     end
+  end
+
+  def test_keeps_last_run_next_run_at_and_metadata
+    monitor = Exa::Resources::Monitor.new(
+      status: "enabled",
+      last_run: { "id" => "mrun_1", "status" => "completed" },
+      next_run_at: "2026-12-03T00:00:00Z",
+      metadata: { "team" => "research" }
+    )
+
+    assert_equal "mrun_1", monitor.last_run["id"]
+    assert_equal "2026-12-03T00:00:00Z", monitor.to_h[:next_run_at]
+    assert_equal({ "team" => "research" }, monitor.to_h[:metadata])
   end
 end

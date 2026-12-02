@@ -56,7 +56,7 @@ module Exa
                 body: {
                   id: "mon_xyz789",
                   object: "monitor",
-                  status: "pending",
+                  status: "enabled",
                   websetId: @webset_id,
                   cadence: {
                     cron: "0 0 * * *",
@@ -95,15 +95,15 @@ module Exa
             assert_instance_of Exa::Resources::Monitor, result
             assert_equal "mon_xyz789", result.id
             assert_equal "monitor", result.object
-            assert_equal "pending", result.status
+            assert_equal "enabled", result.status
             assert_equal @webset_id, result.webset_id
             assert_equal "0 0 * * *", result.cadence["cron"]
             assert_equal "America/New_York", result.cadence["timezone"]
             assert_equal "search", result.behavior["type"]
             assert_equal "AI startups with Series A funding", result.behavior["config"]["query"]
             assert_equal 10, result.behavior["config"]["count"]
-            assert result.pending?
-            refute result.active?
+            assert result.enabled?
+            refute result.disabled?
           end
 
           def test_call_creates_monitor_with_refresh_behavior
@@ -125,7 +125,7 @@ module Exa
                 body: {
                   id: "mon_refresh",
                   object: "monitor",
-                  status: "active",
+                  status: "enabled",
                   websetId: @webset_id,
                   cadence: {
                     cron: "0 */6 * * *",
@@ -155,8 +155,8 @@ module Exa
 
             assert_equal "refresh", result.behavior["type"]
             assert_nil result.behavior["config"]
-            assert result.active?
-            refute result.pending?
+            assert result.enabled?
+            refute result.disabled?
           end
 
           def test_call_creates_monitor_with_search_mode_override
@@ -183,7 +183,7 @@ module Exa
                 body: {
                   id: "mon_override",
                   object: "monitor",
-                  status: "pending",
+                  status: "enabled",
                   websetId: @webset_id,
                   cadence: {
                     cron: "0 0 * * *",

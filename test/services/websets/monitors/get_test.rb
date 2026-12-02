@@ -26,7 +26,7 @@ module Exa
                 body: {
                   id: @monitor_id,
                   object: "monitor",
-                  status: "active",
+                  status: "enabled",
                   websetId: "ws_abc",
                   cadence: {
                     cron: "0 0 * * *",
@@ -58,7 +58,7 @@ module Exa
                 body: {
                   id: @monitor_id,
                   object: "monitor",
-                  status: "active",
+                  status: "enabled",
                   websetId: "ws_abc",
                   cadence: {
                     cron: "0 */6 * * *",
@@ -79,13 +79,13 @@ module Exa
             assert_instance_of Exa::Resources::Monitor, result
             assert_equal @monitor_id, result.id
             assert_equal "monitor", result.object
-            assert_equal "active", result.status
+            assert_equal "enabled", result.status
             assert_equal "ws_abc", result.webset_id
             assert_equal "0 */6 * * *", result.cadence["cron"]
             assert_equal "UTC", result.cadence["timezone"]
             assert_equal "refresh", result.behavior["type"]
-            assert result.active?
-            refute result.pending?
+            assert result.enabled?
+            refute result.disabled?
           end
 
           def test_call_raises_unauthorized_on_401

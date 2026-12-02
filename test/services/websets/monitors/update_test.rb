@@ -17,7 +17,7 @@ module Exa
             service = Update.new(
               @connection,
               id: @monitor_id,
-              status: "paused"
+              status: "disabled"
             )
 
             assert_instance_of Update, service
@@ -27,7 +27,7 @@ module Exa
             stub_request(:patch, "https://api.exa.ai/websets/v0/monitors/#{@monitor_id}")
               .with(
                 body: {
-                  status: "paused"
+                  status: "disabled"
                 }.to_json
               )
               .to_return(
@@ -35,7 +35,7 @@ module Exa
                 body: {
                   id: @monitor_id,
                   object: "monitor",
-                  status: "paused",
+                  status: "disabled",
                   websetId: "ws_abc",
                   cadence: {
                     cron: "0 0 * * *",
@@ -54,13 +54,13 @@ module Exa
                 headers: { "Content-Type" => "application/json" }
               )
 
-            service = Update.new(@connection, id: @monitor_id, status: "paused")
+            service = Update.new(@connection, id: @monitor_id, status: "disabled")
             result = service.call
 
             assert_instance_of Exa::Resources::Monitor, result
-            assert_equal "paused", result.status
-            assert result.paused?
-            refute result.active?
+            assert_equal "disabled", result.status
+            assert result.disabled?
+            refute result.enabled?
           end
 
           def test_call_updates_monitor_cadence
@@ -80,7 +80,7 @@ module Exa
                 body: {
                   id: @monitor_id,
                   object: "monitor",
-                  status: "active",
+                  status: "enabled",
                   websetId: "ws_abc",
                   cadence: new_cadence,
                   behavior: {
@@ -120,7 +120,7 @@ module Exa
                 body: {
                   id: @monitor_id,
                   object: "monitor",
-                  status: "active",
+                  status: "enabled",
                   websetId: "ws_abc",
                   cadence: {
                     cron: "0 0 * * *",
@@ -150,7 +150,7 @@ module Exa
                 headers: { "Content-Type" => "application/json" }
               )
 
-            service = Update.new(@connection, id: @monitor_id, status: "paused")
+            service = Update.new(@connection, id: @monitor_id, status: "disabled")
 
             assert_raises(Exa::Unauthorized) do
               service.call
@@ -165,7 +165,7 @@ module Exa
                 headers: { "Content-Type" => "application/json" }
               )
 
-            service = Update.new(@connection, id: "mon_nonexistent", status: "paused")
+            service = Update.new(@connection, id: "mon_nonexistent", status: "disabled")
 
             assert_raises(Exa::NotFound) do
               service.call
@@ -180,11 +180,39 @@ module Exa
                 headers: { "Content-Type" => "application/json" }
               )
 
-            service = Update.new(@connection, id: @monitor_id, status: "paused")
+            service = Update.new(@connection, id: @monitor_id, status: "disabled")
 
             assert_raises(Exa::InternalServerError) do
               service.call
             end
+          end
+
+          def test_call_raises_for_a_status_the_api_does_not_take
+            error = assert_raises(ArgumentError) do
+              Update.new(@connection, id: @monitor_id, status: "paused").call
+            end
+
+            assert_match(/enabled, disabled/, error.message)
+          end
+
+          def test_call_maps_last_run_next_run_at_and_metadata
+            stub_request(:patch, "https://api.exa.ai/websets/v0/monitors/#{@monitor_id}")
+              .to_return(
+                status: 200,
+                body: {
+                  id: @monitor_id, object: "monitor", status: "enabled", websetId: "ws_abc",
+                  lastRun: { id: "mrun_1", status: "completed", type: "search" },
+                  nextRunAt: "2026-12-03T00:00:00Z",
+                  metadata: { team: "research" }
+                }.to_json,
+                headers: { "Content-Type" => "application/json" }
+              )
+
+            result = Update.new(@connection, id: @monitor_id, status: "enabled").call
+
+            assert_equal "mrun_1", result.last_run["id"]
+            assert_equal "2026-12-03T00:00:00Z", result.next_run_at
+            assert_equal({ "team" => "research" }, result.metadata)
           end
         end
       end
