@@ -173,7 +173,7 @@ begin
           $stderr.print "⚙️"
         end
 
-        done = current_webset.idle?
+        done = current_webset.idle? || current_webset.paused?
         { done: done, result: current_webset, status: current_webset.status }
       end
 

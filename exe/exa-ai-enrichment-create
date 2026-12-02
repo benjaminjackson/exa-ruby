@@ -149,11 +149,11 @@ begin
           $stderr.print "⚙️"
         end
 
-        done = current.completed?
+        done = current.completed? || current.canceled?
         { done: done, result: current, status: current.status }
       end
 
-      $stderr.puts " COMPLETED"
+      $stderr.puts " #{final_enrichment.status.upcase}"
       enrichment = final_enrichment
 
     rescue Exa::CLI::Polling::TimeoutError
@@ -167,6 +167,7 @@ begin
   output = Exa::CLI::Formatters::EnrichmentFormatter.format(enrichment, output_format)
   puts output
   $stdout.flush
+  exit 1 if args[:wait] && enrichment.canceled?
 
 rescue Exa::ConfigurationError => e
   $stderr.puts "Configuration error: #{e.message}"
