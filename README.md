@@ -218,7 +218,7 @@ exa-ai import-update IMPORT_ID --title "Updated Title"
 exa-ai import-delete IMPORT_ID
 
 # Webset Monitors (scheduled runs on a webset; not the same as search-monitor-*)
-exa-ai monitor-create WEBSET_ID --cron "0 0 * * *" --timezone "UTC" --behavior-type search --query "AI startups" --count 10
+exa-ai monitor-create WEBSET_ID --cron "0 0 * * *" --timezone "UTC" --query "AI startups in Europe" --count 10
 exa-ai monitor-list
 exa-ai monitor-get MONITOR_ID
 exa-ai monitor-update MONITOR_ID --status disabled
@@ -292,7 +292,7 @@ The commands reject any flag that is not in their list. The constants and the `-
 - **Webset Items** — List, retrieve, and manage individual items in websets
 - **Enrichments** — Create and manage AI-powered data enrichment tasks on websets
 - **Imports** — Upload CSV files to import external data into websets
-- **Monitors** — Run a webset search or refresh on a cron schedule. These are Websets monitors (`monitor-*`), not the search monitors (`search-monitor-*`)
+- **Monitors** — Run a new webset search on a cron schedule. These are Websets monitors (`monitor-*`), not the search monitors (`search-monitor-*`)
 
 ### Agent
 - **Agent API** — Asynchronous research agent with citations, streaming, and full run lifecycle
@@ -431,7 +431,7 @@ exa-ai agent-run-events <run_id> --limit 50 --cursor <next_cursor>
 
 ## Search Monitors
 
-A search monitor runs an Exa search on a schedule and posts new results to your webhook. This is the Monitors API (`/monitors`). It is a different product from Websets monitors (`create_monitor`, `exa-ai monitor-*`), which refresh a webset.
+A search monitor runs an Exa search on a schedule and posts new results to your webhook. This is the Monitors API (`/monitors`). It is a different product from Websets monitors (`create_monitor`, `exa-ai monitor-*`), which run new searches on a webset.
 
 ### Ruby API
 

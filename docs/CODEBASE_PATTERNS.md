@@ -411,9 +411,9 @@ while args.any?
   arg = args.shift
   case arg
   when "--api-key"
-    api_key = args.shift
+    api_key = Exa::CLI::Base.text_value("--api-key", args.shift)
   when "--output-format"
-    output_format = args.shift
+    output_format = Exa::CLI::Base.text_value("--output-format", args.shift)
   when "--help", "-h"
     puts <<~HELP
       Usage: exa-ai enrichment-list <webset_id> [OPTIONS]
@@ -421,7 +421,14 @@ while args.any?
     HELP
     exit 0
   else
-    webset_id = arg if webset_id.nil?
+    # The first argument that is not a flag is the ID. A flag in the ID
+    # position, or a second ID, stops the command before any request.
+    if webset_id.nil? && !arg.start_with?("-")
+      webset_id = arg
+    else
+      $stderr.puts "Unknown option: #{arg}"
+      exit 1
+    end
   end
 end
 
@@ -456,21 +463,27 @@ end
 #!/usr/bin/env ruby
 require "exa-ai"
 
-# Helper for JSON parsing (supports @file.json syntax)
-def parse_json_or_file(value)
-  json_data = if value.start_with?("@")
-                file_path = value[1..]
-                JSON.parse(File.read(file_path))
-              else
-                JSON.parse(value)
-              end
-  deep_symbolize_keys(json_data)
-end
-
 def parse_args(argv)
   args = { output_format: "json", api_key: nil }
 
-  # ... parsing logic with while loop
+  i = 0
+  while i < argv.length
+    case argv[i]
+    when "--title"
+      args[:title] = Exa::CLI::Base.text_value("--title", argv[i + 1])
+      i += 2
+    when "--count"
+      args[:count] = Exa::CLI::Base.parse_integer("--count", argv[i + 1])
+      i += 2
+    when "--metadata"
+      # Takes JSON or @file.json
+      args[:metadata] = Exa::CLI::Base.parse_json_or_file("--metadata", argv[i + 1], symbolize_names: true)
+      i += 2
+    # ... --api-key, --output-format, --help
+    else
+      Exa::CLI::Base.reject_unknown_option(argv[i]) # for commands with no ID
+    end
+  end
 
   args
 end
@@ -492,6 +505,12 @@ end
 - `resolve_api_key(flag_value)` - Get API key from flag or ENV
 - `resolve_output_format(flag_value)` - Validate format
 - `build_client(api_key, **options)` - Create client instance
+- `option_value(flag, value)` - Return a flag value; stop with `Error: <flag> needs a value` when it is missing or `-h`
+- `text_value(flag, value)` - Like `option_value`, and also stop when the value looks like the next flag
+- `parse_integer(flag, value)` and `parse_json_or_file(flag, value)` - Parse a number or JSON (`@file.json` reads a file), and stop with one `Error: <flag>` line when the value is bad
+- `reject_unknown_option(arg)` - Stop at an option the command does not know
+
+Read every flag value through one of these helpers, and print error lines with `$stderr.puts`, not `warn`. `test/cli/flag_values_exe_test.rb` checks every value flag of every command.
 
 **Formatters exist for:**
 - WebsetFormatter (`format`, `format_collection`)

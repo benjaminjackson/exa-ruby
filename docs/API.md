@@ -11,6 +11,7 @@ Complete reference for the Exa Ruby client library.
 - [Context (deprecated)](#context-deprecated)
 - [Get Contents](#get-contents)
 - [Search Monitors](#search-monitors)
+- [Websets](#websets)
 
 ## Client Initialization
 
@@ -407,6 +408,96 @@ result.has_more # call again until false
 `action` is `delete`, `pause` or `unpause`. `filter` takes `name`, `status` and `metadata`. The request is a dry run unless you pass `dry_run: false`.
 
 Return types: `SearchMonitor` (with `active?`, `paused?`, `disabled?`), `SearchMonitorList` (also used for pages of runs), `SearchMonitorRun`, `SearchMonitorBatchResult`, `SearchMonitorTriggerResult`.
+
+## Websets
+
+A webset is a dataset of companies, people, articles or other entities that Exa finds, checks against your criteria and enriches (`/websets/v0/`). Parameter names are snake_case; the gem sends them as camelCase (`external_id` as `externalId`, `max_people_per_company` as `maxPeoplePerCompany`).
+
+### Websets
+
+```ruby
+webset = client.create_webset(
+  search: { query: "Seed-stage climate tech companies in Europe", count: 10 },
+  title: "Climate seed list",
+  external_id: "crm-list-42",
+  metadata: { "team" => "research" }
+)
+webset.dashboard_url # link to the webset in the Exa dashboard
+webset.idle?         # also pending?, running?, paused?
+
+client.list_websets(search: "climate", limit: 20) # search: 2 to 50 characters, matches ID, external ID or title
+client.get_webset(webset.id)
+client.update_webset(webset.id, title: "Climate seed list (Q1)")
+client.cancel_webset(webset.id)
+client.delete_webset(webset.id)
+```
+
+Neither `search` nor `import` is required on create.
+
+### Searches
+
+```ruby
+search = client.create_webset_search(
+  webset_id: webset.id,
+  query: "CTOs at Series A AI infrastructure startups", # required
+  count: 20,                                            # required
+  entity: { type: "person" },
+  max_people_per_company: 1, # at least 1; a soft cap on people from the same employer
+  recall: true,
+  behavior: "append"
+)
+client.get_webset_search(webset_id: webset.id, id: search.id)
+client.cancel_webset_search(webset_id: webset.id, id: search.id)
+```
+
+`create_webset` also takes `max_people_per_company` inside `search`.
+
+### Items, Enrichments and Imports
+
+```ruby
+client.list_items(webset_id: webset.id, limit: 50)
+client.get_item(webset_id: webset.id, id: "witem_abc123")
+client.delete_item(webset_id: webset.id, id: "witem_abc123")
+
+enrichment = client.create_enrichment(webset_id: webset.id, description: "Company headcount", format: "number")
+enrichment.completed? # also pending?, canceled?
+client.get_enrichment(webset_id: webset.id, id: enrichment.id)
+client.update_enrichment(webset_id: webset.id, id: enrichment.id, description: "Current company headcount")
+client.cancel_enrichment(webset_id: webset.id, id: enrichment.id)
+client.delete_enrichment(webset_id: webset.id, id: enrichment.id)
+
+import = client.upload_import(file_path: "companies.csv", count: 100, title: "CRM companies", format: "csv",
+                              entity: { type: "company" })
+client.list_imports
+client.get_import(import.id)
+client.update_import(import.id, title: "CRM companies (cleaned)")
+client.delete_import(import.id)
+```
+
+### Monitors
+
+A Websets monitor runs a new search on one webset on a cron schedule. It is not a search monitor (`search_monitor_*`), which is a separate API.
+
+```ruby
+monitor = client.create_monitor(
+  webset_id: webset.id,
+  cadence: { cron: "0 9 * * 1", timezone: "America/New_York" },
+  behavior: { type: "search", config: { query: "New Series A AI infrastructure startups", count: 10 } }
+)
+monitor.next_run_at # also last_run, metadata
+client.list_monitors(limit: 20)
+client.get_monitor(id: monitor.id)
+client.update_monitor(id: monitor.id, status: "disabled") # enabled or disabled
+monitor.enabled?    # also disabled?
+
+runs = client.list_monitor_runs(monitor_id: monitor.id)
+run = client.get_monitor_run(monitor_id: monitor.id, id: runs.data.first["id"])
+run.type            # "search" or "refresh"; also canceled_at
+run.completed?      # also created?, running?, canceled?, failed?
+client.delete_monitor(id: monitor.id)
+```
+
+Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. A collection's `data` holds the API's hashes as returned (camelCase keys).
 
 ## Response Objects
 
