@@ -67,12 +67,14 @@ class WebsetsSearchesIntegrationTest < Minitest::Test
         webset_id: webset.id,
         query: "AI researchers",
         count: 2,
-        entity: { type: "person" }
+        entity: { type: "person" },
+        max_people_per_company: 1
       )
       track_search(webset.id, search.id)
 
       assert_instance_of Exa::Resources::WebsetSearch, search
       assert_equal "person", search.entity["type"]
+      assert_equal 1, search.max_people_per_company
     end
   end
 

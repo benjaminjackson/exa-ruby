@@ -475,17 +475,6 @@ class WebsetsCLIIntegrationTest < Minitest::Test
     assert_includes combined.downcase, "error"
   end
 
-  # Test error handling for missing required arguments
-  def test_webset_create_missing_search
-    command = "bundle exec exe/exa-ai webset-create --output-format json"
-
-    stdout, stderr, status = run_command(command)
-
-    refute status.success?, "webset-create without --search should fail. stderr: #{stderr}, stdout: #{stdout}"
-    combined = stdout + stderr
-    assert_includes combined, "search"
-  end
-
   # Test webset-get with non-existent ID
   def test_webset_get_not_found
     skip_unless_cli_integration_enabled

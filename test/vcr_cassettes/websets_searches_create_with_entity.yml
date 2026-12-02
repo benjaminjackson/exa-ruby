@@ -23,15 +23,13 @@ http_interactions:
       message: Created
     headers:
       Date:
-      - Sat, 22 Nov 2025 22:50:04 GMT
+      - Wed, 02 Dec 2026 21:16:48 GMT
       Content-Type:
       - application/json; charset=utf-8
-      Content-Length:
-      - '742'
+      Transfer-Encoding:
+      - chunked
       Connection:
       - keep-alive
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
       Content-Security-Policy:
       - frame-ancestors 'self'
       Cross-Origin-Opener-Policy:
@@ -43,7 +41,7 @@ http_interactions:
       Referrer-Policy:
       - no-referrer
       Strict-Transport-Security:
-      - max-age=31536000; includeSubDomains
+      - max-age=31536000; includeSubDomains; preload
       X-Content-Type-Options:
       - nosniff
       X-Dns-Prefetch-Control:
@@ -56,31 +54,41 @@ http_interactions:
       - none
       X-Xss-Protection:
       - '0'
+      X-Request-Id:
+      - 838d3efa7e694e4235533f91d0d9bf37
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
       Vary:
       - Origin
       Access-Control-Allow-Credentials:
       - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
       Etag:
-      - W/"2e6-FG8LF1RKOyV6YTDDEAZI3KT6I/o"
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=%2Bt9wmkaKWGx6VDwSjlfTAxi4qhLYhPI5FbexuIDYGiwRztfwsHlury3QH5I%2FDFkCpcVqNC3vjnVNSPo%2BONeIMEsp9W%2BLi2yLcGjlUzFrCrZGorZehg%3D%3D"}]}'
+      - W/"36c-ChF59264PrQ/bJsHaFgKZtSbBek"
       Cf-Cache-Status:
       - DYNAMIC
       Server:
       - cloudflare
       Cf-Ray:
-      - 9a2bfbc899fb0ab9-EWR
+      - a63d5ac6c8413b96-EWR
     body:
       encoding: UTF-8
-      string: '{"id":"webset_01kapw56jwxybj4gv8696vxnds","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01kapw570s5e90k1jfhc1xwnf2","object":"webset_search","websetId":"webset_01kapw56jwxybj4gv8696vxnds","status":"running","query":"Tech
-        founders","entity":{"type":"person"},"criteria":[],"count":1,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2025-11-22T22:50:03.673Z","updatedAt":"2025-11-22T22:50:04.105Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{},"createdAt":"2025-11-22T22:50:03.228Z","updatedAt":"2025-11-22T22:50:04.105Z"}'
-  recorded_at: Sat, 22 Nov 2025 22:50:04 GMT
+      string: '{"id":"webset_01m8w9vycazen6c2s12b46ybwv","object":"webset","status":"running","externalId":null,"title":null,"searches":[{"id":"wsearch_01m8w9vyrhjzbbgqyrbwnrnyp9","object":"webset_search","websetId":"webset_01m8w9vycazen6c2s12b46ybwv","status":"running","query":"Tech
+        founders","entity":{"type":"person"},"criteria":[],"count":1,"maxPeoplePerCompany":null,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:47.249Z","updatedAt":"2026-12-02T21:16:48.145Z"}],"imports":[],"enrichments":[],"monitors":[],"excludes":[],"metadata":{"test":"integration_test"},"dashboardUrl":"https://websets.exa.ai/websets/webset_01m8w9vycazen6c2s12b46ybwv","createdAt":"2026-12-02T21:16:46.858Z","updatedAt":"2026-12-02T21:16:48.145Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:48 GMT
 - request:
     method: post
-    uri: https://api.exa.ai/websets/v0/websets/webset_01kapw56jwxybj4gv8696vxnds/searches
+    uri: https://api.exa.ai/websets/v0/websets/webset_01m8w9vycazen6c2s12b46ybwv/searches
     body:
       encoding: UTF-8
-      string: '{"query":"AI researchers","count":2,"entity":{"type":"person"}}'
+      string: '{"query":"AI researchers","count":2,"entity":{"type":"person"},"maxPeoplePerCompany":1}'
     headers:
       X-Api-Key:
       - "<EXA_API_KEY>"
@@ -98,15 +106,13 @@ http_interactions:
       message: Created
     headers:
       Date:
-      - Sat, 22 Nov 2025 22:50:25 GMT
+      - Wed, 02 Dec 2026 21:16:50 GMT
       Content-Type:
       - application/json; charset=utf-8
-      Content-Length:
-      - '469'
+      Transfer-Encoding:
+      - chunked
       Connection:
       - keep-alive
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
       Content-Security-Policy:
       - frame-ancestors 'self'
       Cross-Origin-Opener-Policy:
@@ -118,7 +124,7 @@ http_interactions:
       Referrer-Policy:
       - no-referrer
       Strict-Transport-Security:
-      - max-age=31536000; includeSubDomains
+      - max-age=31536000; includeSubDomains; preload
       X-Content-Type-Options:
       - nosniff
       X-Dns-Prefetch-Control:
@@ -131,23 +137,33 @@ http_interactions:
       - none
       X-Xss-Protection:
       - '0'
+      X-Request-Id:
+      - 7c23c881a0219c051ce3c3817d15a383
+      X-Exa-Region:
+      - us-west-2
+      X-Exa-Processing-Region:
+      - us
       Vary:
       - Origin
       Access-Control-Allow-Credentials:
       - 'true'
+      Access-Control-Expose-Headers:
+      - PAYMENT-REQUIRED,PAYMENT-RESPONSE,payment-required,payment-response,WWW-Authenticate,Payment-Receipt,x-request-id,x-exa-queued,x-exa-queue-ms,x-exa-region,x-exa-processing-region,Deprecation,Sunset,Retry-After,X-RateLimit-Scope
+      Cache-Control:
+      - private, no-store
+      Cdn-Cache-Control:
+      - no-store
       Etag:
-      - W/"1d5-JREOE6hXAn13jEs68c5aumCPry4"
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=dkG4yOtwgQ7KCuxzSf21jsWEiAfWS9Xf3RKimrX4e4ek%2FFrHFdOKvmR9XlJY66FfLHKE01BDS8E4aDTuuLTOEMFdgi08kYnAzkafnVtoNI8pUFdBRg%3D%3D"}]}'
+      - W/"1ed-CU1Z7miM+4PDzL4mluYwEij9FP8"
       Cf-Cache-Status:
       - DYNAMIC
       Server:
       - cloudflare
       Cf-Ray:
-      - 9a2bfc4ad9598c4e-EWR
+      - a63d5ad3f8af09a2-EWR
     body:
       encoding: UTF-8
-      string: '{"id":"wsearch_01kapw5vp3dz0f2rgy36metghg","object":"webset_search","websetId":"webset_01kapw56jwxybj4gv8696vxnds","status":"running","query":"AI
-        researchers","entity":{"type":"person"},"criteria":[],"count":2,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2025-11-22T22:50:24.835Z","updatedAt":"2025-11-22T22:50:25.202Z"}'
-  recorded_at: Sat, 22 Nov 2025 22:50:25 GMT
+      string: '{"id":"wsearch_01m8w9w0vygeh995yaj99wqwfd","object":"webset_search","websetId":"webset_01m8w9vycazen6c2s12b46ybwv","status":"running","query":"AI
+        researchers","entity":{"type":"person"},"criteria":[],"count":2,"maxPeoplePerCompany":1,"behavior":"override","exclude":[],"scope":[],"progress":{"found":0,"analyzed":0,"completion":0,"timeLeft":null},"recall":null,"metadata":{},"canceledAt":null,"canceledReason":null,"createdAt":"2026-12-02T21:16:49.406Z","updatedAt":"2026-12-02T21:16:49.406Z"}'
+  recorded_at: Wed, 02 Dec 2026 21:16:50 GMT
 recorded_with: VCR 6.3.1

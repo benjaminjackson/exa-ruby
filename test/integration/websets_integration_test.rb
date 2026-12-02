@@ -167,6 +167,8 @@ class WebsetsIntegrationTest < Minitest::Test
       assert_instance_of Exa::Resources::Webset, retrieved
       assert_equal webset_id, retrieved.id
       assert_equal created.object, retrieved.object
+      refute_nil retrieved.dashboard_url
+      assert_includes %w[idle pending running paused], retrieved.status
     end
   end
 
