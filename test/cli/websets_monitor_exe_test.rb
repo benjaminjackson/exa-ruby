@@ -101,7 +101,7 @@ class Exa::CLI::WebsetsMonitorExeTest < Minitest::Test
     assert_not_requested :any, /api\.exa\.ai/
   end
 
-  def test_monitor_update_needs_count_to_change_the_behavior
+  def test_monitor_update_needs_count_when_only_query_is_given
     stub_request(:any, /api\.exa\.ai/)
 
     _stdout, stderr, exit_status = run_exe_in_process(
@@ -109,7 +109,20 @@ class Exa::CLI::WebsetsMonitorExeTest < Minitest::Test
     )
 
     assert_equal 1, exit_status
-    assert_equal "Error: --count is required when you change the behavior\n", stderr
+    assert_equal "Error: --query and --count are required when you change the behavior\n", stderr
+    assert_not_requested :any, /api\.exa\.ai/
+  end
+
+
+  def test_monitor_update_needs_query_when_only_count_is_given
+    stub_request(:any, /api\.exa\.ai/)
+
+    _stdout, stderr, exit_status = run_exe_in_process(
+      "exa-ai-monitor-update", "mon_1", "--count", "25", "--api-key", "test_key"
+    )
+
+    assert_equal 1, exit_status
+    assert_equal "Error: --query and --count are required when you change the behavior\n", stderr
     assert_not_requested :any, /api\.exa\.ai/
   end
 end

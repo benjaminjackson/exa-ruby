@@ -370,7 +370,7 @@ A flag with no value, or with another flag or `-h` as its value, stops the comma
 | `monitor-create` | `WEBSET_ID`; `--cron EXPR`, `--timezone TZ` and `--count N` (required); `--query TEXT` (default: the last search query), `--behavior-mode override\|append`, `--behavior-type search` (the only type, and the default) |
 | `monitor-list` | `--limit N`, `--cursor CURSOR` |
 | `monitor-get` | `MONITOR_ID` |
-| `monitor-update` | `MONITOR_ID`; `--status enabled\|disabled`, `--cron EXPR`, `--timezone TZ`; `--count N`, `--query TEXT`, `--behavior-mode override\|append`, `--behavior-type search` (to change the search, `--count` is required) |
+| `monitor-update` | `MONITOR_ID`; `--status enabled\|disabled`, `--cron EXPR`, `--timezone TZ`; `--count N`, `--query TEXT`, `--behavior-mode override\|append`, `--behavior-type search` (to change the search, give both `--query` and `--count`: the API replaces the whole behavior) |
 | `monitor-delete` | `MONITOR_ID` |
 | `monitor-runs-list` | `MONITOR_ID`; `--limit N`, `--cursor CURSOR` |
 | `monitor-runs-get` | `MONITOR_ID RUN_ID` |

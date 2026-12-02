@@ -58,9 +58,9 @@ def parse_args(argv)
           --cron EXPR                Cron expression (e.g., "0 0 * * *")
           --timezone TZ              Timezone (e.g., "America/New_York")
 
-        Behavior options (--count is required when any of them is given):
+        Behavior options (--query and --count are required when any of them is given):
           --count N                  Number of new items each run looks for
-          --query TEXT               Search query (default: the webset's last search query)
+          --query TEXT               Search query
           --behavior-mode MODE       override or append (default: append)
           --behavior-type TYPE       Only search, the default (the API has no other type)
 
@@ -117,8 +117,9 @@ def validate_args(args)
     exit 1
   end
 
-  if (args[:behavior_type] || args[:query] || args[:behavior_mode]) && !args[:count]
-    $stderr.puts "Error: --count is required when you change the behavior"
+  # The API replaces the whole behavior, so a change must give the query and count again.
+  if (args[:behavior_type] || args[:query] || args[:count] || args[:behavior_mode]) && !(args[:query] && args[:count])
+    $stderr.puts "Error: --query and --count are required when you change the behavior"
     exit 1
   end
 end
