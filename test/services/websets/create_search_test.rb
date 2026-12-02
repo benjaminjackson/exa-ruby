@@ -392,6 +392,27 @@ module Exa
 
           assert_equal 1, result.max_people_per_company
         end
+
+        def test_call_sends_metadata_keys_unchanged
+          stub_request(:post, "https://api.exa.ai/websets/v0/websets/#{@webset_id}/searches")
+            .with(body: {
+              query: "Series A fintech startups in Europe", count: 5,
+              metadata: { external_id: "crm-7", max_people_per_company: "2" }
+            }.to_json)
+            .to_return(
+              status: 200,
+              body: { id: "wsearch_1", object: "webset_search", status: "created" }.to_json,
+              headers: { "Content-Type" => "application/json" }
+            )
+
+          CreateSearch.new(
+            @connection, webset_id: @webset_id,
+            query: "Series A fintech startups in Europe", count: 5,
+            metadata: { external_id: "crm-7", max_people_per_company: "2" }
+          ).call
+
+          assert_requested :post, "https://api.exa.ai/websets/v0/websets/#{@webset_id}/searches"
+        end
       end
     end
   end

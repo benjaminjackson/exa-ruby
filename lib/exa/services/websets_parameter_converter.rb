@@ -4,6 +4,9 @@ module Exa
   module Services
     # Converts Ruby parameter names (snake_case) to API format (camelCase) for Websets API
     class WebsetsParameterConverter
+      # Keys whose values belong to the caller and go to the API unchanged.
+      PROTECTED_KEYS = %i[metadata].freeze
+
       def self.convert(params)
         new.convert(params)
       end
@@ -32,6 +35,8 @@ module Exa
       end
 
       def convert_value(key, value)
+        return value if PROTECTED_KEYS.include?(key.to_sym)
+
         # Recursively convert nested hashes
         if value.is_a?(Hash)
           convert(value)

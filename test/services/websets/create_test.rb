@@ -743,4 +743,33 @@ class WebsetsCreateTest < Minitest::Test
 
     assert_equal "https://websets.exa.ai/ws_1", result.dashboard_url
   end
+
+  def test_call_sends_metadata_keys_unchanged
+    stub_request(:post, "https://api.exa.ai/websets/v0/websets")
+      .with(body: {
+        search: {
+          query: "Seed-stage climate tech companies in Europe", count: 1,
+          metadata: { external_id: "crm-7", max_people_per_company: "2" }
+        },
+        externalId: "list-42",
+        metadata: { external_id: "crm-8" }
+      }.to_json)
+      .to_return(
+        status: 200,
+        body: { id: "ws_1", object: "webset", status: "pending" }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      )
+
+    Exa::Services::Websets::Create.new(
+      Exa::Connection.build(api_key: "test_key"),
+      search: {
+        query: "Seed-stage climate tech companies in Europe", count: 1,
+        metadata: { external_id: "crm-7", max_people_per_company: "2" }
+      },
+      external_id: "list-42",
+      metadata: { external_id: "crm-8" }
+    ).call
+
+    assert_requested :post, "https://api.exa.ai/websets/v0/websets"
+  end
 end
