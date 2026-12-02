@@ -772,4 +772,48 @@ class WebsetsCreateTest < Minitest::Test
 
     assert_requested :post, "https://api.exa.ai/websets/v0/websets"
   end
+
+  def test_call_rejects_snake_case_external_id_over_300_characters_before_request
+    assert_raises(ArgumentError) do
+      Exa::Services::Websets::Create.new(
+        Exa::Connection.build(api_key: "test_key"),
+        search: { query: "Seed-stage climate tech companies in Europe", count: 1 },
+        external_id: "a" * 301
+      ).call
+    end
+    assert_not_requested :post, "https://api.exa.ai/websets/v0/websets"
+  end
+
+  def test_call_accepts_snake_case_external_id_of_300_characters_and_sends_external_id
+    stub_request(:post, "https://api.exa.ai/websets/v0/websets")
+      .with(body: {
+        search: { query: "Seed-stage climate tech companies in Europe", count: 1 },
+        externalId: "a" * 300
+      }.to_json)
+      .to_return(
+        status: 200,
+        body: { id: "ws_1", object: "webset", status: "pending" }.to_json,
+        headers: { "Content-Type" => "application/json" }
+      )
+
+    Exa::Services::Websets::Create.new(
+      Exa::Connection.build(api_key: "test_key"),
+      search: { query: "Seed-stage climate tech companies in Europe", count: 1 },
+      external_id: "a" * 300
+    ).call
+
+    assert_requested :post, "https://api.exa.ai/websets/v0/websets"
+  end
+
+  def test_call_rejects_long_external_id_when_both_key_spellings_are_passed
+    assert_raises(ArgumentError) do
+      Exa::Services::Websets::Create.new(
+        Exa::Connection.build(api_key: "test_key"),
+        search: { query: "Seed-stage climate tech companies in Europe", count: 1 },
+        external_id: "crm-1",
+        externalId: "a" * 301
+      ).call
+    end
+    assert_not_requested :post, "https://api.exa.ai/websets/v0/websets"
+  end
 end

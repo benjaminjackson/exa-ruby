@@ -17,7 +17,9 @@ module Exa
             validate_import!(params[:import]) if params[:import]
             validate_enrichments!(params[:enrichments]) if params[:enrichments]
             validate_exclude!(params[:exclude]) if params[:exclude]
-            validate_external_id!(params[:externalId]) if params[:externalId]
+            [params[:external_id], params[:externalId]].compact.each do |external_id|
+              validate_external_id!(external_id)
+            end
             validate_title!(params[:title]) if params[:title]
             validate_metadata!(params[:metadata]) if params[:metadata]
             validate_no_duplicate_ids_in_import_and_scope!(params)

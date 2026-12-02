@@ -53,6 +53,31 @@ module Exa
         freeze
       end
 
+      # Build from a raw API response body (camelCase keys).
+      def self.from_response(body)
+        new(
+          id: body["id"],
+          object: body["object"],
+          status: body["status"],
+          webset_id: body["websetId"],
+          query: body["query"],
+          entity: body["entity"],
+          criteria: body["criteria"],
+          count: body["count"],
+          max_people_per_company: body["maxPeoplePerCompany"],
+          behavior: body["behavior"],
+          exclude: body["exclude"],
+          scope: body["scope"],
+          progress: body["progress"],
+          recall: body["recall"],
+          metadata: body["metadata"],
+          canceled_at: body["canceledAt"],
+          canceled_reason: body["canceledReason"],
+          created_at: body["createdAt"],
+          updated_at: body["updatedAt"]
+        )
+      end
+
       # Status helper methods
       def created?
         status == "created"
@@ -68,10 +93,6 @@ module Exa
 
       def completed?
         status == "completed"
-      end
-
-      def failed?
-        status == "failed"
       end
 
       def canceled?
