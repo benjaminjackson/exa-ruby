@@ -49,7 +49,7 @@ class Exa::CLI::WebsetSearchCreateTest < Minitest::Test
 
     _stdout, stderr, exit_status = run_exe_in_process(
       "exa-ai-webset-search-create", WEBSET_ID,
-      "--query", "Ford Mustang listings", "--entity", "custom", "--api-key", "test_key"
+      "--query", "Ford Mustang listings", "--count", "10", "--entity", "custom", "--api-key", "test_key"
     )
 
     assert_equal 1, exit_status
@@ -77,6 +77,18 @@ class Exa::CLI::WebsetSearchCreateTest < Minitest::Test
 
     assert_raises(JSON::ParserError) { JSON.parse(stdout) }
     assert_includes stdout, "ws_search_saas"
+  end
+
+  def test_missing_count_exits_before_any_request
+    stub_request(:post, SEARCHES_URL)
+
+    _stdout, stderr, exit_status = run_exe_in_process(
+      "exa-ai-webset-search-create", WEBSET_ID, "--query", "Series A fintech startups in Europe", "--api-key", "test_key"
+    )
+
+    assert_equal 1, exit_status
+    assert_equal "Error: --count is required\nRun 'exa-ai webset-search-create --help' for usage information\n", stderr
+    assert_not_requested :post, SEARCHES_URL
   end
 
   private

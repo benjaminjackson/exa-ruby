@@ -66,7 +66,7 @@ def parse_args(argv)
 
         Examples:
           # Look for 50 new AI startups every day at midnight
-          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \
+          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \\
             --query "AI startups in San Francisco" --count 50
       HELP
       exit 0

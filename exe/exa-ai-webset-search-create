@@ -97,23 +97,23 @@ def parse_args(argv)
 
         Examples:
           # Basic search
-          exa-ai webset-search-create ws_123 --query "AI startups"
+          exa-ai webset-search-create ws_123 --query "AI startups" --count 10
 
           # Search with entity type
-          exa-ai webset-search-create ws_123 --query "tech CEOs" --entity person
-          exa-ai webset-search-create ws_123 --query "Silicon Valley firms" --entity company
+          exa-ai webset-search-create ws_123 --query "tech CEOs" --count 10 --entity person
+          exa-ai webset-search-create ws_123 --query "Silicon Valley firms" --count 10 --entity company
 
           # Scoped search (filter to specific import)
-          exa-ai webset-search-create ws_123 --query "CTOs" \\
+          exa-ai webset-search-create ws_123 --query "CTOs" --count 10 \\
             --scope '[{"source":"import","id":"import_abc"}]'
 
           # Hop search (find investors of companies in webset)
-          exa-ai webset-search-create ws_123 --query "investors" \\
+          exa-ai webset-search-create ws_123 --query "investors" --count 10 \\
             --scope '[{"source":"webset","id":"ws_companies","relationship":{"definition":"investors of","limit":5}}]'
 
           # Search with criteria and behavior
           exa-ai webset-search-create ws_123 --query "machine learning" --count 50
-          exa-ai webset-search-create ws_123 --query "research" --behavior append --recall
+          exa-ai webset-search-create ws_123 --query "research" --count 10 --behavior append --recall
       HELP
       exit 0
     else
@@ -145,6 +145,12 @@ begin
 
   unless args[:query]
     $stderr.puts "Error: --query is required"
+    $stderr.puts "Run 'exa-ai webset-search-create --help' for usage information"
+    exit 1
+  end
+
+  unless args[:count]
+    $stderr.puts "Error: --count is required"
     $stderr.puts "Run 'exa-ai webset-search-create --help' for usage information"
     exit 1
   end
