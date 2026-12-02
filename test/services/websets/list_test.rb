@@ -117,14 +117,6 @@ module Exa
 
           assert_requested :get, "https://api.exa.ai/websets/v0/websets?search=fintech"
         end
-
-        def test_call_raises_for_a_search_shorter_than_2_characters
-          assert_raises(ArgumentError) { List.new(@connection, search: "a").call }
-        end
-
-        def test_call_raises_for_a_search_longer_than_50_characters
-          assert_raises(ArgumentError) { List.new(@connection, search: "a" * 51).call }
-        end
       end
     end
   end

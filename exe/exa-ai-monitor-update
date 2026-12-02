@@ -106,11 +106,6 @@ def validate_args(args)
     exit 1
   end
 
-  if args[:status] && !%w[enabled disabled].include?(args[:status])
-    $stderr.puts "Error: --status must be enabled or disabled"
-    exit 1
-  end
-
   # Validate behavior type if provided
   if args[:behavior_type] && !VALID_BEHAVIOR_TYPES.include?(args[:behavior_type])
     $stderr.puts "Error: --behavior-type must be one of: #{VALID_BEHAVIOR_TYPES.join(', ')}"

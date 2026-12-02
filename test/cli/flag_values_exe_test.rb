@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "open3"
 require "tempfile"
 
 # Every command other than search, get-contents and find-similar (those have
@@ -17,7 +16,6 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
   ITEM_ID = "witem_01jq8x2m4k5n6p7r8s9t0v1w2c"
   ENRICHMENT_ID = "wenrich_01jq8x2m4k5n6p7r8s9t0v1w2d"
   IMPORT_ID = "import_01jq8x2m4k5n6p7r8s9t0v1w2e"
-  WEBSETS_MONITOR_ID = "mon_01jq8x2m4k5n6p7r8s9t0v1w2f"
   MONITOR_RUN_ID = "mrun_01jq8x2m4k5n6p7r8s9t0v1w2g"
 
   def test_answer_checks_every_flag_value
@@ -250,12 +248,12 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
 
   def test_monitor_get_update_delete_and_runs_list_check_every_flag_value
     %w[get update delete runs-list].each do |action|
-      assert_every_value_flag_checked("exa-ai-monitor-#{action}", [WEBSETS_MONITOR_ID], %w[--help])
+      assert_every_value_flag_checked("exa-ai-monitor-#{action}", [MONITOR_ID], %w[--help])
     end
   end
 
   def test_monitor_runs_get_checks_every_flag_value
-    assert_every_value_flag_checked("exa-ai-monitor-runs-get", [WEBSETS_MONITOR_ID, MONITOR_RUN_ID], %w[--help])
+    assert_every_value_flag_checked("exa-ai-monitor-runs-get", [MONITOR_ID, MONITOR_RUN_ID], %w[--help])
   end
 
   def test_webset_list_reads_search_text
@@ -272,8 +270,8 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
 
   def test_monitor_update_stops_at_a_status_that_is_not_enabled_or_disabled
     assert_stops_before_request(
-      "Error: --status must be enabled or disabled\n",
-      "exa-ai-monitor-update", WEBSETS_MONITOR_ID, "--status", "paused", "--api-key", "test_key"
+      "Unexpected error: status must be one of: enabled, disabled\n",
+      "exa-ai-monitor-update", MONITOR_ID, "--status", "paused", "--api-key", "test_key"
     )
   end
 
@@ -295,7 +293,7 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
     "webset-item-get" => [WEBSET_ID, ITEM_ID], "webset-item-delete" => [WEBSET_ID, ITEM_ID],
     "enrichment-get" => [WEBSET_ID, ENRICHMENT_ID], "enrichment-update" => [WEBSET_ID, ENRICHMENT_ID],
     "enrichment-delete" => [WEBSET_ID, ENRICHMENT_ID], "enrichment-cancel" => [WEBSET_ID, ENRICHMENT_ID],
-    "monitor-runs-get" => [WEBSETS_MONITOR_ID, MONITOR_RUN_ID]
+    "monitor-runs-get" => [MONITOR_ID, MONITOR_RUN_ID]
   }.freeze
 
   ONE_ID_COMMANDS.each do |command|
