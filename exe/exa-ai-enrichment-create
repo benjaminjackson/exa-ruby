@@ -53,7 +53,7 @@ def parse_args(argv)
         Options:
           --options JSON             Array of {label: "..."} (required if format=options, supports @file.json)
           --metadata JSON            Custom metadata (supports @file.json)
-          --wait                     Wait for enrichment to complete
+          --wait                     Wait until completed or canceled (exit 1 if canceled)
           --api-key KEY              Exa API key (or set EXA_API_KEY env var)
           --output-format FMT        Output format: json, pretty, or text (default: json)
           --help, -h                 Show this help message
@@ -134,7 +134,7 @@ begin
   # Create enrichment
   enrichment = client.create_enrichment(webset_id: args[:webset_id], **enrichment_params)
 
-  # If --wait flag is set, poll until enrichment is complete
+  # If --wait flag is set, poll until enrichment is completed or canceled (exit 1 if canceled)
   if args[:wait]
     $stderr.print "Creating enrichment... "
 
@@ -149,11 +149,11 @@ begin
           $stderr.print "⚙️"
         end
 
-        done = current.completed?
+        done = current.completed? || current.canceled?
         { done: done, result: current, status: current.status }
       end
 
-      $stderr.puts " COMPLETED"
+      $stderr.puts " #{final_enrichment.status.upcase}"
       enrichment = final_enrichment
 
     rescue Exa::CLI::Polling::TimeoutError
@@ -167,6 +167,7 @@ begin
   output = Exa::CLI::Formatters::EnrichmentFormatter.format(enrichment, output_format)
   puts output
   $stdout.flush
+  exit 1 if args[:wait] && enrichment.canceled?
 
 rescue Exa::ConfigurationError => e
   $stderr.puts "Configuration error: #{e.message}"

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "minitest/mock"
 
 class Exa::CLI::EnrichmentCreateTest < Minitest::Test
   WEBSET_ID = "ws_climate_tech"
@@ -55,6 +56,58 @@ class Exa::CLI::EnrichmentCreateTest < Minitest::Test
     assert_equal 1, exit_status
     assert_includes stderr, "format must be one of"
     assert_not_requested :post, ENRICHMENTS_URL
+  end
+
+  def test_wait_stops_when_enrichment_is_canceled
+    stub_request(:post, ENRICHMENTS_URL).to_return(
+      status: 200,
+      body: { id: "enr_employee_count", object: "webset_enrichment", status: "pending", websetId: WEBSET_ID }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+    stub_request(:get, "#{ENRICHMENTS_URL}/enr_employee_count").to_return(
+      status: 200,
+      body: { id: "enr_employee_count", object: "webset_enrichment", status: "canceled", websetId: WEBSET_ID }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+
+    stdout, stderr, exit_status = nil
+    Exa::CLI::Polling.stub(:sleep, ->(_) { raise "polled again after a terminal status" }) do
+      stdout, stderr, exit_status = run_exe_in_process(
+        "exa-ai-enrichment-create", WEBSET_ID, "--description", "Number of full-time employees",
+        "--format", "number", "--wait", "--api-key", "test_key"
+      )
+    end
+
+    assert_equal 1, exit_status
+    assert_includes stderr, "CANCELED"
+    refute_includes stderr, "Unexpected error"
+    assert_includes stdout, "enr_employee_count"
+    assert_requested :get, "#{ENRICHMENTS_URL}/enr_employee_count", times: 1
+  end
+
+  def test_wait_stops_when_enrichment_is_completed
+    stub_request(:post, ENRICHMENTS_URL).to_return(
+      status: 200,
+      body: { id: "enr_employee_count", object: "webset_enrichment", status: "pending", websetId: WEBSET_ID }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+    stub_request(:get, "#{ENRICHMENTS_URL}/enr_employee_count").to_return(
+      status: 200,
+      body: { id: "enr_employee_count", object: "webset_enrichment", status: "completed", websetId: WEBSET_ID }.to_json,
+      headers: { "Content-Type" => "application/json" }
+    )
+
+    stderr, exit_status = nil
+    Exa::CLI::Polling.stub(:sleep, ->(_) { raise "polled again after a terminal status" }) do
+      _stdout, stderr, exit_status = run_exe_in_process(
+        "exa-ai-enrichment-create", WEBSET_ID, "--description", "Number of full-time employees",
+        "--format", "number", "--wait", "--api-key", "test_key"
+      )
+    end
+
+    assert_nil exit_status, stderr
+    assert_includes stderr, "COMPLETED"
+    assert_requested :get, "#{ENRICHMENTS_URL}/enr_employee_count", times: 1
   end
 
   private
