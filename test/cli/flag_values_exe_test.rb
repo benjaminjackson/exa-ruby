@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "open3"
+require "tempfile"
 
 # Every command other than search, get-contents and find-similar (those have
 # their own tests) must stop with one "Error: <flag>" line, exit 1 and send
@@ -10,6 +12,13 @@ require "test_helper"
 class Exa::CLI::FlagValuesExeTest < Minitest::Test
   RUN_ID = "run_01jq8x2m4k5n6p7r8s9t0v1w2x"
   MONITOR_ID = "mon_01jq8x2m4k5n6p7r8s9t0v1w2y"
+  WEBSET_ID = "ws_01jq8x2m4k5n6p7r8s9t0v1w2a"
+  SEARCH_ID = "wsearch_01jq8x2m4k5n6p7r8s9t0v1w2b"
+  ITEM_ID = "witem_01jq8x2m4k5n6p7r8s9t0v1w2c"
+  ENRICHMENT_ID = "wenrich_01jq8x2m4k5n6p7r8s9t0v1w2d"
+  IMPORT_ID = "import_01jq8x2m4k5n6p7r8s9t0v1w2e"
+  WEBSETS_MONITOR_ID = "mon_01jq8x2m4k5n6p7r8s9t0v1w2f"
+  MONITOR_RUN_ID = "mrun_01jq8x2m4k5n6p7r8s9t0v1w2g"
 
   def test_answer_checks_every_flag_value
     assert_every_value_flag_checked(
@@ -145,7 +154,185 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
     assert_stops_before_request("Unknown option: --bogus\n", "exa-ai-agent-run-stop", "--bogus", "--api-key", "test_key")
   end
 
+  def test_webset_create_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-webset-create", [], %w[--wait --help])
+  end
+
+  def test_webset_list_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-webset-list", [], %w[--help])
+  end
+
+  def test_webset_get_and_cancel_check_every_flag_value
+    %w[get cancel].each do |action|
+      assert_every_value_flag_checked("exa-ai-webset-#{action}", [WEBSET_ID], %w[--help])
+    end
+  end
+
+  def test_webset_update_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-webset-update", [WEBSET_ID], %w[--help])
+  end
+
+  def test_webset_delete_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-webset-delete", [WEBSET_ID], %w[--force --help])
+  end
+
+  def test_webset_search_create_checks_every_flag_value
+    assert_every_value_flag_checked(
+      "exa-ai-webset-search-create",
+      [WEBSET_ID, "--query", "AI infrastructure startups with Series A funding", "--count", "25"],
+      %w[--recall --help]
+    )
+  end
+
+  def test_webset_search_get_and_cancel_check_every_flag_value
+    %w[get cancel].each do |action|
+      assert_every_value_flag_checked("exa-ai-webset-search-#{action}", [WEBSET_ID, SEARCH_ID], %w[--help])
+    end
+  end
+
+  def test_webset_item_list_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-webset-item-list", [WEBSET_ID], %w[--help])
+  end
+
+  def test_webset_item_get_and_delete_check_every_flag_value
+    %w[get delete].each do |action|
+      assert_every_value_flag_checked("exa-ai-webset-item-#{action}", [WEBSET_ID, ITEM_ID], %w[--help])
+    end
+  end
+
+  def test_enrichment_create_checks_every_flag_value
+    assert_every_value_flag_checked(
+      "exa-ai-enrichment-create",
+      [WEBSET_ID, "--description", "Current headcount of the company", "--format", "text"],
+      %w[--wait --help]
+    )
+  end
+
+  def test_enrichment_list_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-enrichment-list", [WEBSET_ID], %w[--help])
+  end
+
+  def test_enrichment_get_cancel_and_update_check_every_flag_value
+    %w[get cancel update].each do |action|
+      assert_every_value_flag_checked("exa-ai-enrichment-#{action}", [WEBSET_ID, ENRICHMENT_ID], %w[--help])
+    end
+  end
+
+  def test_enrichment_delete_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-enrichment-delete", [WEBSET_ID, ENRICHMENT_ID], %w[--force --help])
+  end
+
+  def test_import_create_checks_every_flag_value
+    Tempfile.create(["companies", ".csv"]) do |csv_file|
+      csv_file.write("name,website\nAcme AI,https://acme.example\n")
+      csv_file.flush
+      assert_every_value_flag_checked("exa-ai-import-create", [csv_file.path], %w[--quiet --help])
+    end
+  end
+
+  def test_import_list_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-import-list", [], %w[--help])
+  end
+
+  def test_import_get_update_and_delete_check_every_flag_value
+    %w[get update delete].each do |action|
+      assert_every_value_flag_checked("exa-ai-import-#{action}", [IMPORT_ID], %w[--help])
+    end
+  end
+
+  def test_monitor_create_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-monitor-create", [WEBSET_ID], %w[--help])
+  end
+
+  def test_monitor_list_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-monitor-list", [], %w[--help])
+  end
+
+  def test_monitor_get_update_delete_and_runs_list_check_every_flag_value
+    %w[get update delete runs-list].each do |action|
+      assert_every_value_flag_checked("exa-ai-monitor-#{action}", [WEBSETS_MONITOR_ID], %w[--help])
+    end
+  end
+
+  def test_monitor_runs_get_checks_every_flag_value
+    assert_every_value_flag_checked("exa-ai-monitor-runs-get", [WEBSETS_MONITOR_ID, MONITOR_RUN_ID], %w[--help])
+  end
+
+  def test_webset_list_reads_search_text
+    stub_request(:get, "https://api.exa.ai/websets/v0/websets")
+      .with(query: hash_including("search" => "AI infrastructure startups"))
+      .to_return(status: 200, body: { data: [], hasMore: false }.to_json, headers: { "Content-Type" => "application/json" })
+
+    _stdout, stderr, exit_status = run_exe_in_process(
+      "exa-ai-webset-list", "--search", "AI infrastructure startups", "--api-key", "test_key"
+    )
+
+    assert_nil exit_status, stderr
+  end
+
+  def test_monitor_update_stops_at_a_status_that_is_not_enabled_or_disabled
+    assert_stops_before_request(
+      "Error: --status must be enabled or disabled\n",
+      "exa-ai-monitor-update", WEBSETS_MONITOR_ID, "--status", "paused", "--api-key", "test_key"
+    )
+  end
+
+  def test_webset_search_create_stops_at_a_behavior_that_is_not_override_or_append
+    assert_stops_before_request(
+      "Error: --behavior must be override or append\n",
+      "exa-ai-webset-search-create", WEBSET_ID, "--query", "AI infrastructure startups with Series A funding",
+      "--count", "25", "--behavior", "replace", "--api-key", "test_key"
+    )
+  end
+
+  ONE_ID_COMMANDS = %w[
+    webset-get webset-update webset-delete webset-cancel webset-item-list
+    webset-search-create enrichment-create enrichment-list import-get import-update import-delete import-create
+    monitor-create monitor-get monitor-update monitor-delete monitor-runs-list
+  ].freeze
+  TWO_ID_COMMANDS = {
+    "webset-search-get" => [WEBSET_ID, SEARCH_ID], "webset-search-cancel" => [WEBSET_ID, SEARCH_ID],
+    "webset-item-get" => [WEBSET_ID, ITEM_ID], "webset-item-delete" => [WEBSET_ID, ITEM_ID],
+    "enrichment-get" => [WEBSET_ID, ENRICHMENT_ID], "enrichment-update" => [WEBSET_ID, ENRICHMENT_ID],
+    "enrichment-delete" => [WEBSET_ID, ENRICHMENT_ID], "enrichment-cancel" => [WEBSET_ID, ENRICHMENT_ID],
+    "monitor-runs-get" => [WEBSETS_MONITOR_ID, MONITOR_RUN_ID]
+  }.freeze
+
+  ONE_ID_COMMANDS.each do |command|
+    define_method("test_#{command.tr('-', '_')}_stops_at_a_leading_unknown_option") do
+      assert_stops_before_request("Unknown option: --bogus\n", "exa-ai-#{command}", "--bogus", "--api-key", "test_key")
+    end
+  end
+
+  TWO_ID_COMMANDS.each do |command, (first_id, _second_id)|
+    define_method("test_#{command.tr('-', '_')}_stops_at_a_leading_unknown_option") do
+      assert_stops_before_request("Unknown option: --bogus\n", "exa-ai-#{command}", "--bogus", "--api-key", "test_key")
+    end
+
+    define_method("test_#{command.tr('-', '_')}_stops_at_an_unknown_option_in_place_of_the_second_id") do
+      assert_stops_before_request(
+        "Unknown option: --bogus\n", "exa-ai-#{command}", first_id, "--bogus", "--api-key", "test_key"
+      )
+    end
+  end
+
+  def test_webset_monitor_and_search_monitor_print_their_own_help
+    websets_help, = run_exa_ai_subprocess("monitor-get", "--help")
+    search_help, = run_exa_ai_subprocess("search-monitor-get", "--help")
+
+    refute_equal websets_help, search_help
+    assert_match(/^Usage: exa-ai monitor-get /, websets_help)
+    assert_match(/^Usage: exa-ai search-monitor-get /, search_help)
+  end
+
   private
+
+  # Runs exe/exa-ai in a child process. Only for --help, which sends no
+  # request: exe/exa-ai replaces itself with the command, so it cannot run in
+  # this process.
+  def run_exa_ai_subprocess(*argv)
+    Open3.capture3("bundle", "exec", File.expand_path("../../exe/exa-ai", __dir__), *argv)
+  end
 
   # Runs the command in this process with a stub for every Exa request, and
   # checks that it printed exactly expected_stderr, exited 1 and sent no

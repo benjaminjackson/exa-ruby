@@ -14,9 +14,9 @@ while args.any?
   arg = args.shift
   case arg
   when "--api-key"
-    api_key = args.shift
+    api_key = Exa::CLI::Base.text_value("--api-key", args.shift)
   when "--output-format"
-    output_format = args.shift
+    output_format = Exa::CLI::Base.text_value("--output-format", args.shift)
   when "--help", "-h"
     puts <<~HELP
       Usage: exa-ai webset-search-cancel <webset_id> <search_id> [OPTIONS]
@@ -39,9 +39,9 @@ while args.any?
     exit 0
   else
     # First positional argument is webset_id, second is search_id
-    if webset_id.nil?
+    if webset_id.nil? && !arg.start_with?("-")
       webset_id = arg
-    elsif search_id.nil?
+    elsif search_id.nil? && !arg.start_with?("-")
       search_id = arg
     else
       $stderr.puts "Unknown option: #{arg}"

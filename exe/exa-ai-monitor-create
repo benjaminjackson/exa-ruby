@@ -7,84 +7,81 @@ VALID_BEHAVIOR_TYPES = %w[search refresh].freeze
 
 # Parse command-line arguments
 def parse_args(argv)
-  # Check for help first
-  if argv.include?("--help") || argv.include?("-h")
-    puts <<~HELP
-      Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --behavior-type TYPE [OPTIONS]
-
-      Create a new monitor to automate webset updates on a schedule
-
-      Required:
-        <webset_id>                Webset ID
-        --cron EXPR                Cron expression (e.g., "0 0 * * *" for daily at midnight)
-        --timezone TZ              Timezone (e.g., "America/New_York")
-        --behavior-type TYPE       One of: #{VALID_BEHAVIOR_TYPES.join(', ')}
-
-      For search behavior:
-        --query TEXT               Search query (required for search behavior)
-        --count N                  Number of results (optional)
-        --behavior-mode MODE       Mode: override or append (optional, default: append)
-
-      Other options:
-        --api-key KEY              Exa API key (or set EXA_API_KEY env var)
-        --output-format FMT        Output format: json, pretty, or text (default: json)
-        --help, -h                 Show this help message
-
-      Examples:
-        # Create a search monitor
-        exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \\
-          --behavior-type search --query "AI startups in San Francisco" --count 50
-
-        # Create a refresh monitor
-        exa-ai monitor-create ws_123 --cron "0 */6 * * *" --timezone "UTC" \\
-          --behavior-type refresh
-    HELP
-    exit 0
-  end
-
   args = {
     output_format: "json",
     api_key: nil
   }
 
-  # First, check for positional argument (webset_id)
-  if argv.empty? || argv[0].start_with?("--")
-    return args
-  end
-
-  args[:webset_id] = argv[0]
-  i = 1
+  i = 0
 
   while i < argv.length
     arg = argv[i]
     case arg
     when "--cron"
-      args[:cron] = argv[i + 1]
+      args[:cron] = Exa::CLI::Base.text_value("--cron", argv[i + 1])
       i += 2
     when "--timezone"
-      args[:timezone] = argv[i + 1]
+      args[:timezone] = Exa::CLI::Base.text_value("--timezone", argv[i + 1])
       i += 2
     when "--behavior-type"
-      args[:behavior_type] = argv[i + 1]
+      args[:behavior_type] = Exa::CLI::Base.text_value("--behavior-type", argv[i + 1])
       i += 2
     when "--query"
-      args[:query] = argv[i + 1]
+      args[:query] = Exa::CLI::Base.text_value("--query", argv[i + 1])
       i += 2
     when "--count"
       args[:count] = Exa::CLI::Base.parse_integer("--count", argv[i + 1])
       i += 2
     when "--behavior-mode"
-      args[:behavior_mode] = argv[i + 1]
+      args[:behavior_mode] = Exa::CLI::Base.text_value("--behavior-mode", argv[i + 1])
       i += 2
     when "--api-key"
-      args[:api_key] = argv[i + 1]
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
       i += 2
     when "--output-format"
-      args[:output_format] = argv[i + 1]
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
       i += 2
+    when "--help", "-h"
+      puts <<~HELP
+        Usage: exa-ai monitor-create <webset_id> --cron EXPR --timezone TZ --behavior-type TYPE [OPTIONS]
+
+        Create a new monitor to automate webset updates on a schedule
+
+        Required:
+          <webset_id>                Webset ID
+          --cron EXPR                Cron expression (e.g., "0 0 * * *" for daily at midnight)
+          --timezone TZ              Timezone (e.g., "America/New_York")
+          --behavior-type TYPE       One of: #{VALID_BEHAVIOR_TYPES.join(', ')}
+
+        For search behavior:
+          --query TEXT               Search query (required for search behavior)
+          --count N                  Number of results (optional)
+          --behavior-mode MODE       Mode: override or append (optional, default: append)
+
+        Other options:
+          --api-key KEY              Exa API key (or set EXA_API_KEY env var)
+          --output-format FMT        Output format: json, pretty, or text (default: json)
+          --help, -h                 Show this help message
+
+        Examples:
+          # Create a search monitor
+          exa-ai monitor-create ws_123 --cron "0 0 * * *" --timezone "America/New_York" \\
+            --behavior-type search --query "AI startups in San Francisco" --count 50
+
+          # Create a refresh monitor
+          exa-ai monitor-create ws_123 --cron "0 */6 * * *" --timezone "UTC" \\
+            --behavior-type refresh
+      HELP
+      exit 0
     else
-      $stderr.puts "Unknown option: #{arg}"
-      exit 1
+      # The first argument that is not a flag is the webset_id
+      if args[:webset_id].nil? && !arg.start_with?("-")
+        args[:webset_id] = arg
+        i += 1
+      else
+        $stderr.puts "Unknown option: #{arg}"
+        exit 1
+      end
     end
   end
 

@@ -18,16 +18,16 @@ def parse_args(argv)
     arg = argv[i]
     case arg
     when "--query"
-      args[:query] = argv[i + 1]
+      args[:query] = Exa::CLI::Base.text_value("--query", argv[i + 1])
       i += 2
     when "--count"
       args[:count] = Exa::CLI::Base.parse_integer("--count", argv[i + 1])
       i += 2
     when "--entity"
-      args[:entity] = argv[i + 1]
+      args[:entity] = Exa::CLI::Base.text_value("--entity", argv[i + 1])
       i += 2
     when "--entity-description"
-      args[:entity_description] = argv[i + 1]
+      args[:entity_description] = Exa::CLI::Base.text_value("--entity-description", argv[i + 1])
       i += 2
     when "--criteria"
       args[:criteria] = Exa::CLI::Base.parse_json_or_file("--criteria", argv[i + 1], symbolize_names: true)
@@ -41,10 +41,13 @@ def parse_args(argv)
     when "--recall"
       args[:recall] = true
       i += 1
+    when "--max-people-per-company"
+      args[:max_people_per_company] = Exa::CLI::Base.parse_integer("--max-people-per-company", argv[i + 1])
+      i += 2
     when "--behavior"
-      behavior = argv[i + 1]
+      behavior = Exa::CLI::Base.text_value("--behavior", argv[i + 1])
       unless ["override", "append"].include?(behavior)
-        $stderr.puts "Error: Behavior must be 'override' or 'append'"
+        $stderr.puts "Error: --behavior must be override or append"
         exit 1
       end
       args[:behavior] = behavior
@@ -53,10 +56,10 @@ def parse_args(argv)
       args[:metadata] = Exa::CLI::Base.parse_json_or_file("--metadata", argv[i + 1], symbolize_names: true)
       i += 2
     when "--api-key"
-      args[:api_key] = argv[i + 1]
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
       i += 2
     when "--output-format"
-      args[:output_format] = argv[i + 1]
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
       i += 2
     when "--help", "-h"
       puts <<~HELP
@@ -69,7 +72,7 @@ def parse_args(argv)
 
         Options:
           --query QUERY            Search query (required)
-          --count N                Number of results to find
+          --count N                Number of results to find (required)
           --entity TYPE            Entity type: person, company, article, research_paper, custom
           --entity-description TXT Description for custom entity type (required with --entity custom)
           --criteria JSON          Search criteria array (supports @file.json)
@@ -82,6 +85,7 @@ def parse_args(argv)
                                    With relationship (hop search):
                                    [{"source":"webset","id":"ws_123",
                                      "relationship":{"definition":"investors of","limit":3}}]
+          --max-people-per-company N  Most people to find for each company (with --entity person)
           --recall                 Estimate total available results
           --behavior TYPE          "override" (replace items) or "append" (add items)
                                    Default: override when scope is present, append otherwise
@@ -114,7 +118,7 @@ def parse_args(argv)
       exit 0
     else
       # First positional argument is webset_id
-      unless webset_id_found
+      if !webset_id_found && !arg.start_with?("-")
         args[:webset_id] = arg
         webset_id_found = true
       else
@@ -178,6 +182,7 @@ begin
   search_params[:exclude] = args[:exclude] if args[:exclude]
   search_params[:scope] = args[:scope] if args[:scope]
   search_params[:recall] = args[:recall] if args[:recall]
+  search_params[:max_people_per_company] = args[:max_people_per_company] if args[:max_people_per_company]
   search_params[:behavior] = args[:behavior] if args[:behavior]
   search_params[:metadata] = args[:metadata] if args[:metadata]
 

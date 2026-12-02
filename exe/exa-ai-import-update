@@ -5,62 +5,59 @@ require "exa-ai"
 
 # Parse command-line arguments
 def parse_args(argv)
-  # Check for help first
-  if argv.include?("--help") || argv.include?("-h")
-    puts <<~HELP
-      Usage: exa-ai import-update <import_id> [OPTIONS]
-
-      Update an existing import
-
-      Required:
-        <import_id>            Import ID
-
-      Options:
-        --title TEXT           New display title
-        --metadata JSON        New metadata (supports @file.json)
-        --api-key KEY          Exa API key (or set EXA_API_KEY env var)
-        --output-format FMT    Output format: json, pretty, or text (default: json)
-        --help, -h             Show this help message
-
-      Examples:
-        exa-ai import-update imp_123 --title "Updated Title"
-        exa-ai import-update imp_123 --metadata '{"status":"reviewed"}'
-        exa-ai import-update imp_123 --title "New Title" --metadata @metadata.json
-    HELP
-    exit 0
-  end
-
   args = {
     output_format: "json",
     api_key: nil
   }
 
-  # First positional argument is import_id
-  if argv.empty? || argv[0].start_with?("--")
-    return args
-  end
-
-  args[:import_id] = argv[0]
-  i = 1
+  i = 0
 
   while i < argv.length
     arg = argv[i]
     case arg
     when "--title"
-      args[:title] = argv[i + 1]
+      args[:title] = Exa::CLI::Base.text_value("--title", argv[i + 1])
       i += 2
     when "--metadata"
       args[:metadata] = Exa::CLI::Base.parse_json_or_file("--metadata", argv[i + 1], symbolize_names: true)
       i += 2
     when "--api-key"
-      args[:api_key] = argv[i + 1]
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
       i += 2
     when "--output-format"
-      args[:output_format] = argv[i + 1]
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
       i += 2
+    when "--help", "-h"
+      puts <<~HELP
+        Usage: exa-ai import-update <import_id> [OPTIONS]
+
+        Update an existing import
+
+        Required:
+          <import_id>            Import ID
+
+        Options:
+          --title TEXT           New display title
+          --metadata JSON        New metadata (supports @file.json)
+          --api-key KEY          Exa API key (or set EXA_API_KEY env var)
+          --output-format FMT    Output format: json, pretty, or text (default: json)
+          --help, -h             Show this help message
+
+        Examples:
+          exa-ai import-update imp_123 --title "Updated Title"
+          exa-ai import-update imp_123 --metadata '{"status":"reviewed"}'
+          exa-ai import-update imp_123 --title "New Title" --metadata @metadata.json
+      HELP
+      exit 0
     else
-      $stderr.puts "Unknown option: #{arg}"
-      exit 1
+      # The first argument that is not a flag is the import_id
+      if args[:import_id].nil? && !arg.start_with?("-")
+        args[:import_id] = arg
+        i += 1
+      else
+        $stderr.puts "Unknown option: #{arg}"
+        exit 1
+      end
     end
   end
 

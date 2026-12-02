@@ -14,9 +14,9 @@ while args.any?
   arg = args.shift
   case arg
   when "--api-key"
-    api_key = args.shift
+    api_key = Exa::CLI::Base.text_value("--api-key", args.shift)
   when "--output-format"
-    output_format = args.shift
+    output_format = Exa::CLI::Base.text_value("--output-format", args.shift)
   when "--help", "-h"
     puts <<~HELP
       Usage: exa-ai monitor-runs-get <monitor_id> <run_id> [OPTIONS]
@@ -39,9 +39,9 @@ while args.any?
     exit 0
   else
     # First positional argument is monitor_id, second is run_id
-    if monitor_id.nil?
+    if monitor_id.nil? && !arg.start_with?("-")
       monitor_id = arg
-    elsif run_id.nil?
+    elsif run_id.nil? && !arg.start_with?("-")
       run_id = arg
     else
       $stderr.puts "Unknown option: #{arg}"

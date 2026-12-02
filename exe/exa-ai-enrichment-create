@@ -7,56 +7,22 @@ VALID_FORMATS = Exa::Constants::Websets::ENRICHMENT_FORMATS
 
 # Parse command-line arguments
 def parse_args(argv)
-  # Check for help first
-  if argv.include?("--help") || argv.include?("-h")
-    puts <<~HELP
-      Usage: exa-ai enrichment-create <webset_id> --description TEXT --format TYPE [OPTIONS]
-
-      Create a new enrichment for a webset
-
-      Required:
-        <webset_id>                Webset ID
-        --description TEXT         What to extract
-        --format TYPE              One of: #{VALID_FORMATS.join(', ')}
-
-      Options:
-        --options JSON             Array of {label: "..."} (required if format=options, supports @file.json)
-        --metadata JSON            Custom metadata (supports @file.json)
-        --wait                     Wait for enrichment to complete
-        --api-key KEY              Exa API key (or set EXA_API_KEY env var)
-        --output-format FMT        Output format: json, pretty, or text (default: json)
-        --help, -h                 Show this help message
-
-      Examples:
-        exa-ai enrichment-create ws_123 --description "Company size" --format text
-        exa-ai enrichment-create ws_123 --description "Industry" --format options --options options.json
-        exa-ai enrichment-create ws_123 --description "Website URL" --format url --wait
-    HELP
-    exit 0
-  end
-
   args = {
     output_format: "json",
     api_key: nil,
     wait: false
   }
 
-  # First, check for positional argument (webset_id)
-  if argv.empty? || argv[0].start_with?("--")
-    return args
-  end
-
-  args[:webset_id] = argv[0]
-  i = 1
+  i = 0
 
   while i < argv.length
     arg = argv[i]
     case arg
     when "--description"
-      args[:description] = argv[i + 1]
+      args[:description] = Exa::CLI::Base.text_value("--description", argv[i + 1])
       i += 2
     when "--format"
-      args[:format] = argv[i + 1]
+      args[:format] = Exa::CLI::Base.text_value("--format", argv[i + 1])
       i += 2
     when "--options"
       args[:options] = Exa::CLI::Base.parse_json_or_file("--options", argv[i + 1], symbolize_names: true)
@@ -68,14 +34,45 @@ def parse_args(argv)
       args[:wait] = true
       i += 1
     when "--api-key"
-      args[:api_key] = argv[i + 1]
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
       i += 2
     when "--output-format"
-      args[:output_format] = argv[i + 1]
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
       i += 2
+    when "--help", "-h"
+      puts <<~HELP
+        Usage: exa-ai enrichment-create <webset_id> --description TEXT --format TYPE [OPTIONS]
+
+        Create a new enrichment for a webset
+
+        Required:
+          <webset_id>                Webset ID
+          --description TEXT         What to extract
+          --format TYPE              One of: #{VALID_FORMATS.join(', ')}
+
+        Options:
+          --options JSON             Array of {label: "..."} (required if format=options, supports @file.json)
+          --metadata JSON            Custom metadata (supports @file.json)
+          --wait                     Wait for enrichment to complete
+          --api-key KEY              Exa API key (or set EXA_API_KEY env var)
+          --output-format FMT        Output format: json, pretty, or text (default: json)
+          --help, -h                 Show this help message
+
+        Examples:
+          exa-ai enrichment-create ws_123 --description "Company size" --format text
+          exa-ai enrichment-create ws_123 --description "Industry" --format options --options options.json
+          exa-ai enrichment-create ws_123 --description "Website URL" --format url --wait
+      HELP
+      exit 0
     else
-      $stderr.puts "Unknown option: #{arg}"
-      exit 1
+      # The first argument that is not a flag is the webset_id
+      if args[:webset_id].nil? && !arg.start_with?("-")
+        args[:webset_id] = arg
+        i += 1
+      else
+        $stderr.puts "Unknown option: #{arg}"
+        exit 1
+      end
     end
   end
 
@@ -107,7 +104,7 @@ begin
 
   # Validate format
   unless VALID_FORMATS.include?(args[:format])
-    $stderr.puts "Error: format must be one of: #{VALID_FORMATS.join(', ')}"
+    $stderr.puts "Error: --format must be one of: #{VALID_FORMATS.join(', ')}"
     exit 1
   end
 

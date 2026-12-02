@@ -16,7 +16,7 @@ def parse_args(argv)
     arg = argv[i]
     case arg
     when "--import"
-      args[:import] = argv[i + 1]
+      args[:import] = Exa::CLI::Base.text_value("--import", argv[i + 1])
       i += 2
     when "--search"
       args[:search] = Exa::CLI::Base.parse_json_or_file("--search", argv[i + 1], symbolize_names: true)
@@ -28,10 +28,10 @@ def parse_args(argv)
       args[:exclude] = Exa::CLI::Base.parse_json_or_file("--exclude", argv[i + 1], symbolize_names: true)
       i += 2
     when "--external-id"
-      args[:external_id] = argv[i + 1]
+      args[:external_id] = Exa::CLI::Base.text_value("--external-id", argv[i + 1])
       i += 2
     when "--title"
-      args[:title] = argv[i + 1]
+      args[:title] = Exa::CLI::Base.text_value("--title", argv[i + 1])
       i += 2
     when "--metadata"
       args[:metadata] = Exa::CLI::Base.parse_json_or_file("--metadata", argv[i + 1], symbolize_names: true)
@@ -40,10 +40,10 @@ def parse_args(argv)
       args[:wait] = true
       i += 1
     when "--api-key"
-      args[:api_key] = argv[i + 1]
+      args[:api_key] = Exa::CLI::Base.text_value("--api-key", argv[i + 1])
       i += 2
     when "--output-format"
-      args[:output_format] = argv[i + 1]
+      args[:output_format] = Exa::CLI::Base.text_value("--output-format", argv[i + 1])
       i += 2
     when "--help", "-h"
       puts <<~HELP
@@ -101,8 +101,7 @@ def parse_args(argv)
       HELP
       exit 0
     else
-      $stderr.puts "Unknown option: #{arg}"
-      exit 1
+      Exa::CLI::Base.reject_unknown_option(arg)
     end
   end
 
@@ -148,7 +147,7 @@ begin
              elsif import_id.start_with?("webset_")
                "webset"
              else
-               $stderr.puts "Error: Import ID must start with 'import_' or 'webset_'"
+               $stderr.puts "Error: --import must start with 'import_' or 'webset_'"
                exit 1
              end
 

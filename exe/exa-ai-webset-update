@@ -16,13 +16,13 @@ while args.any?
   arg = args.shift
   case arg
   when "--title"
-    title = args.shift
+    title = Exa::CLI::Base.text_value("--title", args.shift)
   when "--metadata"
     metadata = Exa::CLI::Base.parse_json_or_file("--metadata", args.shift, symbolize_names: true)
   when "--api-key"
-    api_key = args.shift
+    api_key = Exa::CLI::Base.text_value("--api-key", args.shift)
   when "--output-format"
-    output_format = args.shift
+    output_format = Exa::CLI::Base.text_value("--output-format", args.shift)
   when "--help", "-h"
     puts <<~HELP
       Usage: exa-ai webset-update <webset_id> [OPTIONS]
@@ -49,7 +49,7 @@ while args.any?
     exit 0
   else
     # First positional argument is webset_id
-    if webset_id.nil?
+    if webset_id.nil? && !arg.start_with?("-")
       webset_id = arg
     else
       $stderr.puts "Unknown option: #{arg}"
