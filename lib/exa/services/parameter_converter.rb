@@ -155,8 +155,9 @@ module Exa
       end
 
       # Values under these keys are user data (JSON schemas, free-form maps,
-      # input records), so their keys are sent exactly as given.
-      PROTECTED_KEYS = %w[outputSchema schema metadata data exclusion].freeze
+      # input records, search decision question names and choice options),
+      # so their keys are sent exactly as given.
+      PROTECTED_KEYS = %w[outputSchema schema metadata data exclusion questions].freeze
 
       def convert_key(key)
         camelize(key)

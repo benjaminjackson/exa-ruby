@@ -124,7 +124,8 @@ class SearchResultTest < Minitest::Test
       output: nil,
       warnings: nil,
       notices: nil,
-      search_time: nil
+      search_time: nil,
+      decisions: nil
     }
 
     # Act
