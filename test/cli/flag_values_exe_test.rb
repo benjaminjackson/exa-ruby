@@ -271,7 +271,7 @@ class Exa::CLI::FlagValuesExeTest < Minitest::Test
 
   def test_monitor_update_stops_at_a_status_that_is_not_enabled_or_disabled
     assert_stops_before_request(
-      "Unexpected error: status must be one of: enabled, disabled\n",
+      "Error: status must be one of: enabled, disabled\n",
       "exa-ai-monitor-update", MONITOR_ID, "--status", "paused", "--api-key", "test_key"
     )
   end

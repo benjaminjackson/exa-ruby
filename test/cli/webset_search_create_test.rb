@@ -91,6 +91,20 @@ class Exa::CLI::WebsetSearchCreateTest < Minitest::Test
     assert_not_requested :post, SEARCHES_URL
   end
 
+  def test_zero_count_shows_validation_error_and_sends_no_request
+    stub_request(:post, SEARCHES_URL)
+
+    _stdout, stderr, exit_status = run_exe_in_process(
+      "exa-ai-webset-search-create", WEBSET_ID, "--query", "Series A fintech startups in Europe",
+      "--count", "0", "--api-key", "test_key"
+    )
+
+    assert_equal 1, exit_status
+    assert_includes stderr, "Error: count must be a positive Integer"
+    refute_includes stderr, "Unexpected error"
+    assert_not_requested :post, SEARCHES_URL
+  end
+
   private
 
   # Runs exa-ai-webset-search-create in-process with the given flags.
