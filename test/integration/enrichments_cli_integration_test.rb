@@ -6,7 +6,7 @@ require "tempfile"
 require "open3"
 
 # Integration tests for Enrichments CLI commands
-# Tests the actual CLI executables with real API calls
+# Tests the actual CLI executables
 #
 # NOTE: Tests that call skip_unless_cli_integration_enabled make REAL API
 # calls and cannot use VCR, because VCR cannot intercept HTTP calls from
