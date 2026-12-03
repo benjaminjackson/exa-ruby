@@ -78,6 +78,30 @@ module Exa
             refute result.empty?
           end
 
+          def test_call_returns_monitor_objects_in_data
+            stub_request(:get, "https://api.exa.ai/websets/v0/monitors")
+              .to_return(
+                status: 200,
+                body: {
+                  data: [
+                    { id: "mon_1", status: "enabled", websetId: "ws_climate" },
+                    { id: "mon_2", status: "disabled", websetId: "ws_fintech" }
+                  ],
+                  hasMore: false,
+                  nextCursor: nil
+                }.to_json,
+                headers: { "Content-Type" => "application/json" }
+              )
+
+            monitors = List.new(@connection).call.data
+
+            assert_equal 2, monitors.length
+            assert(monitors.all? { |monitor| monitor.is_a?(Exa::Resources::Monitor) })
+            assert_equal "ws_climate", monitors.first.webset_id
+            assert monitors.first.enabled?
+            assert monitors.first.frozen?
+          end
+
           def test_call_sends_pagination_parameters
             stub_request(:get, "https://api.exa.ai/websets/v0/monitors")
               .with(query: hash_including("cursor" => "next_page", "limit" => "20"))

@@ -55,8 +55,8 @@ class MonitorFormatterTest < Minitest::Test
   def test_formats_collection_as_json
     collection = Exa::Resources::MonitorCollection.new(
       data: [
-        {"id" => "mon_1", "status" => "enabled", "webset_id" => "ws_1"},
-        {"id" => "mon_2", "status" => "disabled", "webset_id" => "ws_2"}
+        Exa::Resources::Monitor.from_response({"id" => "mon_1", "status" => "enabled", "websetId" => "ws_1"}),
+        Exa::Resources::Monitor.from_response({"id" => "mon_2", "status" => "disabled", "websetId" => "ws_2"})
       ],
       has_more: true,
       next_cursor: "cursor_abc"
@@ -68,12 +68,21 @@ class MonitorFormatterTest < Minitest::Test
     assert_equal 2, result["data"].length
     assert_equal true, result["has_more"]
     assert_equal "cursor_abc", result["next_cursor"]
+    assert_equal "ws_1", result["data"][0]["webset_id"]
   end
 
   def test_formats_collection_as_pretty
     collection = Exa::Resources::MonitorCollection.new(
       data: [
-        {"id" => "mon_1", "status" => "enabled"}
+        Exa::Resources::Monitor.from_response(
+          "id" => "mon_1",
+          "status" => "enabled",
+          "websetId" => "ws_1",
+          "cadence" => {"cron" => "0 9 * * 1", "timezone" => "America/New_York"},
+          "behavior" => {"type" => "search", "config" => {"query" => "Series A climate tech startups", "count" => 10}},
+          "createdAt" => "2026-01-01T00:00:00Z",
+          "updatedAt" => "2026-01-02T00:00:00Z"
+        )
       ],
       has_more: false
     )
@@ -90,13 +99,19 @@ class MonitorFormatterTest < Minitest::Test
 
     # Verify it has structured formatting
     assert_includes output, "Monitor ID:"
+    assert_includes output, "Webset ID:     ws_1"
+    assert_includes output, "Cron:          0 9 * * 1"
+    assert_includes output, "Timezone:      America/New_York"
+    assert_includes output, "Query:         Series A climate tech startups"
+    assert_includes output, "Created:       2026-01-01T00:00:00Z"
+    assert_includes output, "Updated:       2026-01-02T00:00:00Z"
   end
 
   def test_formats_collection_as_text
     collection = Exa::Resources::MonitorCollection.new(
       data: [
-        {"id" => "mon_1", "status" => "enabled", "websetId" => "ws_1"},
-        {"id" => "mon_2", "status" => "disabled", "websetId" => "ws_2"}
+        Exa::Resources::Monitor.from_response({"id" => "mon_1", "status" => "enabled", "websetId" => "ws_1"}),
+        Exa::Resources::Monitor.from_response({"id" => "mon_2", "status" => "disabled", "websetId" => "ws_2"})
       ],
       has_more: false
     )
@@ -107,6 +122,7 @@ class MonitorFormatterTest < Minitest::Test
     assert_includes output, "mon_2"
     assert_includes output, "enabled"
     assert_includes output, "disabled"
+    assert_includes output, "  Webset: ws_1"
   end
 
   def test_toon_format_returns_toon_string
@@ -123,8 +139,8 @@ class MonitorFormatterTest < Minitest::Test
   def test_format_collection_toon_format_returns_toon_string
     collection = Exa::Resources::MonitorCollection.new(
       data: [
-        {"id" => "mon_1", "status" => "enabled", "websetId" => "ws_1"},
-        {"id" => "mon_2", "status" => "disabled", "websetId" => "ws_2"}
+        Exa::Resources::Monitor.from_response({"id" => "mon_1", "status" => "enabled", "websetId" => "ws_1"}),
+        Exa::Resources::Monitor.from_response({"id" => "mon_2", "status" => "disabled", "websetId" => "ws_2"})
       ],
       has_more: false
     )
