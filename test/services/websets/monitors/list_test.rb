@@ -78,7 +78,7 @@ module Exa
             refute result.empty?
           end
 
-          def test_client_list_monitors_returns_monitor_objects
+          def test_call_returns_monitor_objects_in_data
             stub_request(:get, "https://api.exa.ai/websets/v0/monitors")
               .to_return(
                 status: 200,
@@ -93,8 +93,7 @@ module Exa
                 headers: { "Content-Type" => "application/json" }
               )
 
-            client = Exa::Client.new(api_key: "test_key")
-            monitors = client.list_monitors.data
+            monitors = List.new(@connection).call.data
 
             assert_equal 2, monitors.length
             assert(monitors.all? { |monitor| monitor.is_a?(Exa::Resources::Monitor) })

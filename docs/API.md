@@ -530,7 +530,7 @@ run.completed?      # also created?, running?, canceled?, failed?
 client.delete_monitor(id: monitor.id)
 ```
 
-Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. A collection's `data` holds the API's hashes as returned (camelCase keys).
+Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. `list_monitors(...).data` holds `Monitor` objects. The `data` of `list_websets`, `list_webset_items`, `list_imports` and `list_monitor_runs` holds the API's hashes as returned (camelCase keys).
 
 ## Response Objects
 
