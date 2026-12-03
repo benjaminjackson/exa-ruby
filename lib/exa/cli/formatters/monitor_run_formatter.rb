@@ -82,16 +82,16 @@ module Exa
           collection.data.each_with_index do |run, idx|
             lines << "" if idx > 0  # Blank line between runs
 
-            lines << "Monitor Run ID: #{run['id']}"
-            lines << "Monitor ID:     #{run['monitorId']}" if run['monitorId']
-            lines << "Status:         #{run['status']}"
-            lines << "Created:        #{run['createdAt']}" if run['createdAt']
-            lines << "Updated:        #{run['updatedAt']}" if run['updatedAt']
-            lines << "Completed:      #{run['completedAt']}" if run['completedAt']
+            lines << "Monitor Run ID: #{run.id}"
+            lines << "Monitor ID:     #{run.monitor_id}" if run.monitor_id
+            lines << "Status:         #{run.status}"
+            lines << "Created:        #{run.created_at}" if run.created_at
+            lines << "Updated:        #{run.updated_at}" if run.updated_at
+            lines << "Completed:      #{run.completed_at}" if run.completed_at
 
-            if run['status'] == 'failed'
-              lines << "Failed:         #{run['failedAt']}" if run['failedAt']
-              lines << "Reason:         #{run['failedReason']}" if run['failedReason']
+            if run.failed?
+              lines << "Failed:         #{run.failed_at}" if run.failed_at
+              lines << "Reason:         #{run.failed_reason}" if run.failed_reason
             end
           end
 
@@ -107,10 +107,10 @@ module Exa
         def self.format_collection_as_text(collection)
           lines = ["Monitor Runs (#{collection.data.length} items):"]
           collection.data.each do |run|
-            lines << "\n  #{run['id']}"
-            lines << "  Status: #{run['status']}"
-            lines << "  Completed: #{run['completedAt']}" if run['completedAt']
-            lines << "  Failed: #{run['failedReason']}" if run['failedReason']
+            lines << "\n  #{run.id}"
+            lines << "  Status: #{run.status}"
+            lines << "  Completed: #{run.completed_at}" if run.completed_at
+            lines << "  Failed: #{run.failed_reason}" if run.failed_reason
           end
 
           if collection.has_more

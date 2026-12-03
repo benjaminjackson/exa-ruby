@@ -39,7 +39,7 @@ class MonitorRunCollectionTest < Minitest::Test
 
     hash = collection.to_h
 
-    assert_equal [run], hash[:data]
+    assert_equal [run.to_h], hash[:data]
     assert_equal true, hash[:has_more]
     assert_equal "cursor_456", hash[:next_cursor]
   end

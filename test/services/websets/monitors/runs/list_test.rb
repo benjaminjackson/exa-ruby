@@ -68,6 +68,10 @@ module Exa
               assert_equal true, result.has_more
               assert_equal "cursor_xyz", result.next_cursor
               refute result.empty?
+              assert result.data.all? { |run| run.is_a?(Exa::Resources::MonitorRun) }
+              assert result.data.all?(&:frozen?)
+              assert_equal "mon_123", result.data.first.monitor_id
+              assert_equal "2023-11-07T05:32:56Z", result.data.first.completed_at
             end
 
             def test_call_sends_pagination_parameters
