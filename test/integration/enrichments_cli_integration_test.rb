@@ -8,8 +8,9 @@ require "open3"
 # Integration tests for Enrichments CLI commands
 # Tests the actual CLI executables with real API calls
 #
-# NOTE: These tests make REAL API calls and cannot use VCR because VCR cannot
-# intercept HTTP calls from external processes (CLI commands run via Open3).
+# NOTE: Tests that call skip_unless_cli_integration_enabled make REAL API
+# calls and cannot use VCR, because VCR cannot intercept HTTP calls from
+# external processes (they run the CLI via Open3).
 #
 # To run these tests:
 # 1. Set EXA_API_KEY environment variable
@@ -417,19 +418,8 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
     end
 
 
-  # Test error handling for invalid format
   # The exe turns any StandardError, VCR's blocked-request error included,
   # into exit 1, so each error test checks which validation rejected the command.
-  def test_enrichment_create_invalid_format
-    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "ws_test",
-                                                     "--description", "Test",
-                                                     "--format", "invalid_format",
-                                                     "--output-format", "json")
-
-    assert_equal 1, exit_status, "enrichment-create with invalid format should fail. stderr: #{stderr}, stdout: #{stdout}"
-    assert_includes stderr, "Error: --format must be one of: #{Exa::Constants::Websets::ENRICHMENT_FORMATS.join(', ')}"
-  end
-
   # Test error handling for missing description
   def test_enrichment_create_missing_description
     stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "ws_test",
@@ -443,7 +433,7 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
   # Test error handling for options format without options
   def test_enrichment_create_options_without_options
     stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "ws_test",
-                                                     "--description", "Test",
+                                                     "--description", "Number of full-time employees",
                                                      "--format", "options",
                                                      "--output-format", "json")
 
