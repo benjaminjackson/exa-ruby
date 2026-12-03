@@ -148,8 +148,6 @@ Minitest::Test.include(RequestBodyKeys)
 # Include this module in integration tests that create websets, searches, or enrichments
 # to ensure all created resources are properly cleaned up after each test.
 module WebsetsCleanupHelper
-  require "open3"
-
   FAKE_API_KEYS = %w[test_key_for_vcr test_key_for_vcr_playback].freeze
   TEST_METADATA_KEY = "test"
   TEST_METADATA_VALUE = "integration_test"
