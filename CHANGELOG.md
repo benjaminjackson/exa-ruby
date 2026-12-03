@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-03
+
 ### Added
 - **Search Decisions** - `client.search(query, decisions: {...})` asks typed questions (`noul`, `choice`, `score`) that the API answers from the results. Question names and choice options are sent as given, and `SearchResult#decisions` returns the API's `decisions` object, `refusal` answers included. `exa-ai search --decisions JSON|@file` sends them; `pretty` and `text` output show each answer, and `json` output keeps `decisions`. With `search_stream`, the answers arrive on the `done` chunk
 - **Websets support is back, for Websets V2** - Exa released Websets V2 on 2026-11-17, and everyone on the usage plan can now use the Websets API. Everything that 0.14.0 removed is back, with the same names, except the status helpers listed under Changed. The API paths under `https://api.exa.ai/websets/v0/` did not change
