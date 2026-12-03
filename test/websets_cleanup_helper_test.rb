@@ -51,4 +51,27 @@ class WebsetsCleanupHelperTest < Minitest::Test
     assert_requested get_webset
     assert_requested delete_webset
   end
+
+  def test_cleanup_in_cli_runs_uses_stubs_and_blocks_network_again_afterwards
+    saved_flag = ENV["RUN_CLI_INTEGRATION_TESTS"]
+    ENV["RUN_CLI_INTEGRATION_TESTS"] = "true"
+    delete_webset = stub_request(:delete, "#{BASE_URL}/websets/ws_1")
+      .to_return(status: 200, body: { id: "ws_1" }.to_json, headers: JSON_HEADERS)
+    get_webset = stub_request(:get, "#{BASE_URL}/websets/ws_1")
+      .to_return(status: 200, body: { id: "ws_1", searches: [] }.to_json, headers: JSON_HEADERS)
+
+    fake_test = FakeCliTest.new("fake_key_for_cleanup_helper_test")
+    fake_test.setup
+    fake_test.track_webset("ws_1")
+    fake_test.send(:cleanup_resources)
+
+    assert_requested get_webset
+    assert_requested delete_webset
+    # VCR makes WebMock allow every request while VCR is on, and blocks them
+    # itself, so check both: VCR is on again and WebMock blocks real requests.
+    assert VCR.turned_on?
+    refute WebMock::Config.instance.allow_net_connect
+  ensure
+    ENV["RUN_CLI_INTEGRATION_TESTS"] = saved_flag
+  end
 end

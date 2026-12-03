@@ -39,7 +39,9 @@ VCR.configure do |config|
   }
   # Integration runs make real requests outside cassette blocks: the leftover
   # webset sweep before and after the suite, and the teardown that deletes
-  # created websets. Both run only with a real API key. In every other run, a
+  # created websets. Both run only with a real API key. CLI integration runs
+  # (RUN_CLI_INTEGRATION_TESTS) open the network only for that teardown, in
+  # WebsetsCleanupHelper#with_network_for_cli_runs. In every other run, a
   # request that matches no stub and no cassette must raise, never reach the network.
   config.allow_http_connections_when_no_cassette = ENV["RUN_INTEGRATION_TESTS"] == "true"
   # Filter sensitive data
@@ -57,7 +59,8 @@ VCR.configure do |config|
 end
 
 # Disable external network connections in tests (VCR will manage allowed connections)
-WebMock.disable_net_connect!(allow_localhost: true)
+WEBMOCK_NET_CONNECT_OPTIONS = { allow_localhost: true }.freeze
+WebMock.disable_net_connect!(**WEBMOCK_NET_CONNECT_OPTIONS)
 
 # Skip integration tests unless RUN_INTEGRATION_TESTS flag is set
 # This prevents accidental API calls during development
@@ -236,17 +239,32 @@ module WebsetsCleanupHelper
     # Only cleanup if we have a real API key (not using VCR cassettes)
     return unless should_cleanup?
 
-    # Clean up enrichments first (they depend on websets)
-    cleanup_enrichments
+    with_network_for_cli_runs do
+      # Clean up enrichments first (they depend on websets)
+      cleanup_enrichments
 
-    # Then clean up searches (they also depend on websets)
-    cleanup_searches
+      # Then clean up searches (they also depend on websets)
+      cleanup_searches
 
-    # Clean up imports (independent resources)
-    cleanup_imports
+      # Clean up imports (independent resources)
+      cleanup_imports
 
-    # Finally clean up websets
-    cleanup_websets
+      # Finally clean up websets
+      cleanup_websets
+    end
+  end
+
+  # CLI integration runs make their API calls in a child process, so WebMock
+  # and VCR never see them. The cleanup runs in this process, where WebMock
+  # blocks the network unless RUN_INTEGRATION_TESTS is set. In a CLI run, turn
+  # VCR off and allow real connections for the cleanup only, then block again.
+  def with_network_for_cli_runs
+    return yield unless ENV["RUN_CLI_INTEGRATION_TESTS"] == "true"
+
+    WebMock.allow_net_connect!
+    VCR.turned_off { yield }
+  ensure
+    WebMock.disable_net_connect!(**WEBMOCK_NET_CONNECT_OPTIONS)
   end
 
   # Check if we should perform cleanup
