@@ -105,6 +105,10 @@ rescue Exa::ServerError => e
 rescue Exa::Error => e
   $stderr.puts "Error: #{e.message}"
   exit 1
+rescue ArgumentError => e
+  # update_webset refuses bad params, such as non-String metadata values.
+  $stderr.puts "Error: #{e.message}"
+  exit 1
 rescue StandardError => e
   $stderr.puts "Unexpected error: #{e.message}"
   $stderr.puts e.backtrace.first(5) if ENV["DEBUG"]
