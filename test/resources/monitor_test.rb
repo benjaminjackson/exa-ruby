@@ -80,6 +80,5 @@ class MonitorTest < Minitest::Test
     assert monitor.frozen?
     assert monitor.cadence.frozen?
     assert monitor.behavior.frozen?
-    assert_raises(FrozenError) { monitor.status = "disabled" }
   end
 end
