@@ -44,7 +44,7 @@ while args.any?
         exa-ai webset-update ws_abc123 --title "Q1 Research"
         exa-ai webset-update ws_abc123 --title "Q1 Research" --metadata '{"project":"Q1-2025"}'
         exa-ai webset-update ws_abc123 --metadata @metadata.json
-        exa-ai webset-update ws_abc123 --metadata '{"tags":["important"]}' --output-format pretty
+        exa-ai webset-update ws_abc123 --metadata '{"priority":"high"}' --output-format pretty
     HELP
     exit 0
   else
