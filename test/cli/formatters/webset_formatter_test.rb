@@ -51,7 +51,7 @@ class WebsetFormatterTest < Minitest::Test
 
   def test_format_collection_toon_format_returns_toon_string
     collection = Exa::Resources::WebsetCollection.new(
-      data: [@webset.to_h],
+      data: [@webset],
       has_more: false,
       next_cursor: nil
     )
@@ -64,6 +64,7 @@ class WebsetFormatterTest < Minitest::Test
     # TOON should be more compact than JSON
     json_output = Exa::CLI::Formatters::WebsetFormatter.format_collection(collection, "json")
     assert output.length < json_output.length
+    assert_equal "2025-01-01T00:00:00Z", JSON.parse(json_output)["data"][0]["created_at"]
   end
 
   def test_formats_collection_as_pretty
@@ -84,7 +85,7 @@ class WebsetFormatterTest < Minitest::Test
     }
 
     collection = Exa::Resources::WebsetCollection.new(
-      data: [webset_data],
+      data: [Exa::Resources::Webset.from_response(webset_data)],
       has_more: true,
       next_cursor: "cursor_123"
     )
@@ -101,6 +102,9 @@ class WebsetFormatterTest < Minitest::Test
     assert_includes output, "test query"
     assert_includes output, "completed"
     assert_includes output, "2025-01-01T00:00:00Z"
+    assert_includes output, "External ID:   ext_123"
+    assert_includes output, "  ✓ test query (completed)"
+    assert_includes output, "Enrichments:   1"
 
     # Verify pagination info
     assert_includes output, "1 items"

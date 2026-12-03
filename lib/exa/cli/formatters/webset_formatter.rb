@@ -60,10 +60,10 @@ module Exa
         def self.format_collection_as_text(collection)
           lines = ["Websets (#{collection.data.length} items):"]
           collection.data.each do |ws|
-            lines << "\n  #{ws['id']}"
-            lines << "  Status: #{ws['status']}"
-            lines << "  Title: #{ws['title']}" if ws['title']
-            lines << "  Created: #{ws['createdAt']}" if ws['createdAt']
+            lines << "\n  #{ws.id}"
+            lines << "  Status: #{ws.status}"
+            lines << "  Title: #{ws.title}" if ws.title
+            lines << "  Created: #{ws.created_at}" if ws.created_at
           end
           lines.join("\n")
         end
@@ -87,18 +87,18 @@ module Exa
           collection.data.each_with_index do |ws, idx|
             lines << "" if idx > 0  # Blank line between websets
 
-            lines << "Webset ID:     #{ws['id']}"
-            lines << "Status:        #{ws['status']}"
-            lines << "Title:         #{ws['title']}" if ws['title']
-            lines << "External ID:   #{ws['externalId']}" if ws['externalId']
-            lines << "Created:       #{ws['createdAt']}" if ws['createdAt']
-            lines << "Updated:       #{ws['updatedAt']}" if ws['updatedAt']
+            lines << "Webset ID:     #{ws.id}"
+            lines << "Status:        #{ws.status}"
+            lines << "Title:         #{ws.title}" if ws.title
+            lines << "External ID:   #{ws.external_id}" if ws.external_id
+            lines << "Created:       #{ws.created_at}" if ws.created_at
+            lines << "Updated:       #{ws.updated_at}" if ws.updated_at
 
             # Searches
-            if ws['searches'] && !ws['searches'].empty?
+            if ws.searches && !ws.searches.empty?
               lines << ""
-              lines << "Searches (#{ws['searches'].length}):"
-              ws['searches'].each do |search|
+              lines << "Searches (#{ws.searches.length}):"
+              ws.searches.each do |search|
                 status_indicator = case search['status']
                                    when 'completed' then '✓'
                                    when 'running' then '→'
@@ -110,18 +110,18 @@ module Exa
             end
 
             # Enrichments
-            if ws['enrichments'] && !ws['enrichments'].empty?
-              lines << "Enrichments:   #{ws['enrichments'].length}"
+            if ws.enrichments && !ws.enrichments.empty?
+              lines << "Enrichments:   #{ws.enrichments.length}"
             end
 
             # Monitors
-            if ws['monitors'] && !ws['monitors'].empty?
-              lines << "Monitors:      #{ws['monitors'].length}"
+            if ws.monitors && !ws.monitors.empty?
+              lines << "Monitors:      #{ws.monitors.length}"
             end
 
             # Imports
-            if ws['imports'] && !ws['imports'].empty?
-              lines << "Imports:       #{ws['imports'].length}"
+            if ws.imports && !ws.imports.empty?
+              lines << "Imports:       #{ws.imports.length}"
             end
           end
 

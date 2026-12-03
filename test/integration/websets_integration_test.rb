@@ -220,7 +220,7 @@ class WebsetsIntegrationTest < Minitest::Test
       # List websets and verify it appears
       list = client.list_websets(limit: 10)
       assert_instance_of Exa::Resources::WebsetCollection, list
-      webset_ids = list.data.map { |ws| ws["id"] }
+      webset_ids = list.data.map(&:id)
       assert_includes webset_ids, webset.id
     end
   end
