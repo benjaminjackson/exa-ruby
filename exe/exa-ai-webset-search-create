@@ -220,6 +220,10 @@ rescue Exa::ServerError => e
 rescue Exa::Error => e
   $stderr.puts "Error: #{e.message}"
   exit 1
+rescue ArgumentError => e
+  # create_webset_search refuses bad params, such as a count below 1.
+  $stderr.puts "Error: #{e.message}"
+  exit 1
 rescue StandardError => e
   $stderr.puts "Unexpected error: #{e.message}"
   $stderr.puts e.backtrace.first(5) if ENV["DEBUG"]

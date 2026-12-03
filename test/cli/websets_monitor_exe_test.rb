@@ -125,4 +125,17 @@ class Exa::CLI::WebsetsMonitorExeTest < Minitest::Test
     assert_equal "Error: --query and --count are required when you change the behavior\n", stderr
     assert_not_requested :any, /api\.exa\.ai/
   end
+
+  def test_monitor_update_shows_status_validation_error_and_sends_no_request
+    stub_request(:patch, MONITOR_URL)
+
+    _stdout, stderr, exit_status = run_exe_in_process(
+      "exa-ai-monitor-update", "mon_1", "--status", "paused", "--api-key", "test_key"
+    )
+
+    assert_equal 1, exit_status
+    assert_includes stderr, "Error: status must be one of: enabled, disabled"
+    refute_includes stderr, "Unexpected error"
+    assert_not_requested :patch, MONITOR_URL
+  end
 end
