@@ -8,8 +8,9 @@ require "open3"
 # Integration tests for Websets CLI commands
 # Tests the actual CLI executables with real API calls
 #
-# NOTE: These tests make REAL API calls and cannot use VCR because VCR cannot
-# intercept HTTP calls from external processes (CLI commands run via Open3).
+# NOTE: Tests that call skip_unless_cli_integration_enabled make REAL API
+# calls and cannot use VCR, because VCR cannot intercept HTTP calls from
+# external processes (they run the CLI via Open3).
 #
 # To run these tests:
 # 1. Set EXA_API_KEY environment variable
