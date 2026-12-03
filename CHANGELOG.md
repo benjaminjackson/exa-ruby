@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`--wait` stops on canceled and paused** - with `--wait`, `exa-ai enrichment-create` now stops when the enrichment is canceled and exits 1, and `exa-ai webset-create` now stops when the webset is paused. Before, both kept polling until the 300-second timeout
 - **Websets `Monitor` objects, and the `MonitorRun` that `get_monitor_run` returns, are now frozen on creation** - the `Monitor` `cadence` and `behavior` hashes passed in are frozen in place, so code that changed a `Monitor`, that `MonitorRun` or those hashes afterwards now raises `FrozenError`
 - **`update_webset` checks its params** - `update_webset` now refuses keys other than `title` and `metadata` (such as `external_id`), and checks their limits before it sends a request: `title` must not be empty, metadata keys can have at most 250 characters, and metadata values must be strings of at most 1000 characters. Before, it sent all params to the API unchanged. `create_webset` now also refuses metadata keys longer than 250 characters
+- **`exa-ai webset-update` validation errors** - when `update_webset` refuses a param, such as `--metadata '{"tags":["important"]}'` (metadata values must be Strings), `webset-update` now prints one `Error:` line, exits 1 and sends no request. Before, it printed `Unexpected error: metadata values must be Strings`
 
 ## [0.15.0] - 2026-11-17
 
