@@ -4,16 +4,25 @@ module Exa
   module CLI
     module Formatters
       class WebsetItemFormatter
+        # Where each item type keeps its title inside properties: type => [key, field]
+        TITLE_PATHS = {
+          "company" => ["company", "name"],
+          "person" => ["person", "name"],
+          "article" => ["article", "title"],
+          "research_paper" => ["researchPaper", "title"],
+          "custom" => ["custom", "title"]
+        }.freeze
+
         def self.format(item, output_format)
           case output_format
           when "json"
-            JSON.generate(item)
+            JSON.generate(item.to_h)
           when "pretty"
             format_as_pretty(item)
           when "text"
             format_as_text(item)
           when "toon"
-            Exa::CLI::Base.encode_as_toon(item)
+            Exa::CLI::Base.encode_as_toon(item.to_h)
           else
             raise ArgumentError, "Unknown output format: #{output_format}"
           end
@@ -34,42 +43,40 @@ module Exa
           end
         end
 
+        # Reads the title from the type-specific part of properties; nil when absent.
+        def self.title(item)
+          properties = item.properties || {}
+          key, field = TITLE_PATHS[properties["type"]]
+          return nil unless key
+
+          properties.dig(key, field)
+        end
+        private_class_method :title
+
         def self.format_as_pretty(item)
+          properties = item.properties || {}
           lines = []
-          lines << "Item ID:       #{item['id']}"
-          lines << "URL:           #{item['url']}" if item['url']
-          lines << "Title:         #{item['title']}" if item['title']
-          lines << "Status:        #{item['status']}" if item['status']
-          lines << "Created:       #{item['createdAt']}" if item['createdAt']
-          lines << "Updated:       #{item['updatedAt']}" if item['updatedAt']
-
-          if item['entity']
-            lines << ""
-            lines << "Entity:"
-            lines << "  Type:        #{item['entity']['type']}" if item['entity']['type']
-            lines << "  Name:        #{item['entity']['name']}" if item['entity']['name']
-            lines << "  Description: #{item['entity']['description']}" if item['entity']['description']
-          end
-
+          lines << "Item ID:       #{item.id}"
+          lines << "Type:          #{properties['type']}" if properties["type"]
+          lines << "URL:           #{properties['url']}" if properties["url"]
+          lines << "Title:         #{title(item)}" if title(item)
+          lines << "Description:   #{properties['description']}" if properties["description"]
+          lines << "Created:       #{item.created_at}" if item.created_at
+          lines << "Updated:       #{item.updated_at}" if item.updated_at
           lines.join("\n")
         end
         private_class_method :format_as_pretty
 
         def self.format_as_text(item)
+          properties = item.properties || {}
           lines = []
-          lines << "Item: #{item['id']}"
-          lines << "URL: #{item['url']}" if item['url']
-          lines << "Title: #{item['title']}" if item['title']
-          lines << "Status: #{item['status']}" if item['status']
-          lines << "Created: #{item['createdAt']}" if item['createdAt']
-          lines << "Updated: #{item['updatedAt']}" if item['updatedAt']
-
-          if item['entity']
-            lines << "\nEntity:"
-            lines << "  Type: #{item['entity']['type']}" if item['entity']['type']
-            lines << "  Name: #{item['entity']['name']}" if item['entity']['name']
-          end
-
+          lines << "Item: #{item.id}"
+          lines << "Type: #{properties['type']}" if properties["type"]
+          lines << "URL: #{properties['url']}" if properties["url"]
+          lines << "Title: #{title(item)}" if title(item)
+          lines << "Description: #{properties['description']}" if properties["description"]
+          lines << "Created: #{item.created_at}" if item.created_at
+          lines << "Updated: #{item.updated_at}" if item.updated_at
           lines.join("\n")
         end
         private_class_method :format_as_text
@@ -87,19 +94,13 @@ module Exa
           collection.data.each_with_index do |item, idx|
             lines << "" if idx > 0  # Blank line between items
 
-            lines << "Item ID:       #{item['id']}"
-            lines << "URL:           #{item['url']}" if item['url']
-            lines << "Title:         #{item['title']}" if item['title']
-            lines << "Status:        #{item['status']}" if item['status']
-            lines << "Created:       #{item['createdAt']}" if item['createdAt']
-            lines << "Updated:       #{item['updatedAt']}" if item['updatedAt']
-
-            if item['entity']
-              entity_name = item['entity']['name']
-              entity_type = item['entity']['type']
-              lines << "Entity:        #{entity_name}" if entity_name
-              lines << "Entity Type:   #{entity_type}" if entity_type && !entity_name
-            end
+            properties = item.properties || {}
+            lines << "Item ID:       #{item.id}"
+            lines << "Type:          #{properties['type']}" if properties["type"]
+            lines << "URL:           #{properties['url']}" if properties["url"]
+            lines << "Title:         #{title(item)}" if title(item)
+            lines << "Created:       #{item.created_at}" if item.created_at
+            lines << "Updated:       #{item.updated_at}" if item.updated_at
           end
 
           lines.join("\n")
@@ -109,13 +110,13 @@ module Exa
         def self.format_collection_as_text(collection)
           lines = ["Webset Items (#{collection.data.length} items):"]
           collection.data.each_with_index do |item, idx|
-            lines << "\n#{idx + 1}. #{item['id']}"
-            lines << "   URL: #{item['url']}" if item['url']
-            lines << "   Title: #{item['title']}" if item['title']
-            lines << "   Status: #{item['status']}" if item['status']
-            if item['entity'] && item['entity']['name']
-              lines << "   Entity: #{item['entity']['name']}"
-            end
+            properties = item.properties || {}
+            lines << "\n#{idx + 1}. #{item.id}"
+            lines << "   Type: #{properties['type']}" if properties["type"]
+            lines << "   URL: #{properties['url']}" if properties["url"]
+            lines << "   Title: #{title(item)}" if title(item)
+            lines << "   Created: #{item.created_at}" if item.created_at
+            lines << "   Updated: #{item.updated_at}" if item.updated_at
           end
 
           if collection.has_more

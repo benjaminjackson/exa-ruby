@@ -511,7 +511,7 @@ module Exa
     #
     # @param webset_id [String] Webset ID
     # @param id [String] Item ID
-    # @return [Hash] The requested item
+    # @return [Resources::WebsetItem] The requested item
     def get_item(webset_id:, id:)
       Services::Websets::GetItem.new(connection, webset_id: webset_id, id: id).call
     end

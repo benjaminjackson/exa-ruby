@@ -42,10 +42,10 @@ class WebsetsItemsIntegrationTest < Minitest::Test
       # Get the specific item
       item = client.get_item(webset_id: webset.id, id: item_id)
 
-      assert_instance_of Hash, item
-      assert_equal item_id, item["id"]
-      assert item.key?("properties")
-      refute_nil item["properties"]["url"]
+      assert_instance_of Exa::Resources::WebsetItem, item
+      assert_equal item_id, item.id
+      refute_nil item.properties
+      refute_nil item.properties["url"]
     end
   end
 
@@ -101,10 +101,11 @@ class WebsetsItemsIntegrationTest < Minitest::Test
       assert_instance_of Exa::Resources::WebsetItemCollection, items
       refute_empty items
       items.data.each do |item|
-        assert item.key?("id")
+        assert_instance_of Exa::Resources::WebsetItem, item
+        refute_nil item.id
         # Items have a nested properties structure with the URL
-        assert item.key?("properties")
-        assert item["properties"].key?("url")
+        refute_nil item.properties
+        assert item.properties.key?("url")
       end
     end
   end
