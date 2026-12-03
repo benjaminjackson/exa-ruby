@@ -66,6 +66,9 @@ module Exa
           assert_equal 1, result.data.length
           assert_equal true, result.has_more
           assert_equal "cursor_xyz", result.next_cursor
+          assert result.data.all? { |import| import.is_a?(Exa::Resources::Import) }
+          assert_equal "2023-11-07T05:31:56Z", result.data.first.created_at
+          assert_equal [result.data.first.to_h], result.to_h[:data]
         end
 
         def test_call_sends_pagination_parameters

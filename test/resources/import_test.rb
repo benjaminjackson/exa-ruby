@@ -177,4 +177,27 @@ class ImportTest < Minitest::Test
       end
     end
   end
+
+  def test_from_response_maps_camel_case_keys
+    import = Exa::Resources::Import.from_response(
+      "id" => "import_1", "object" => "import", "status" => "failed", "format" => "csv",
+      "entity" => { "type" => "company" }, "title" => "Series A AI startups", "count" => 50,
+      "metadata" => { "team" => "research" }, "failedReason" => "invalid_format",
+      "failedAt" => "2025-01-01T02:00:00Z", "failedMessage" => "Row 3 has no URL",
+      "createdAt" => "2025-01-01T00:00:00Z", "updatedAt" => "2025-01-01T01:00:00Z",
+      "uploadUrl" => "https://uploads.example.com/import_1",
+      "uploadValidUntil" => "2025-01-02T00:00:00Z"
+    )
+
+    assert_equal "import_1", import.id
+    assert_equal({ "type" => "company" }, import.entity)
+    assert_equal "invalid_format", import.failed_reason
+    assert_equal "2025-01-01T02:00:00Z", import.failed_at
+    assert_equal "Row 3 has no URL", import.failed_message
+    assert_equal "2025-01-01T00:00:00Z", import.created_at
+    assert_equal "2025-01-01T01:00:00Z", import.updated_at
+    assert_equal "https://uploads.example.com/import_1", import.upload_url
+    assert_equal "2025-01-02T00:00:00Z", import.upload_valid_until
+    assert import.frozen?
+  end
 end
