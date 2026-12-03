@@ -608,4 +608,16 @@ end
     assert_match(/title cannot be empty/i, error.message)
   end
 
+  def test_raises_when_metadata_key_exceeds_250_characters
+    params = {
+      search: { query: "Seed-stage climate tech companies", count: 10 },
+      metadata: { "k" * 251 => "value" }
+    }
+
+    error = assert_raises(ArgumentError) do
+      Exa::Services::Websets::CreateValidator.validate!(params)
+    end
+
+    assert_match(/cannot exceed 250 characters/, error.message)
+  end
 end

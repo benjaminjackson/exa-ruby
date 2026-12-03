@@ -117,6 +117,7 @@ class WebsetsUpdateTest < Minitest::Test
     assert_equal({ "project" => "growth" }, result.metadata)
     @connection.verify
   end
+
   def test_refuses_external_id_before_request
     assert_refused(external_id: "x")
   end
@@ -139,6 +140,24 @@ class WebsetsUpdateTest < Minitest::Test
 
   def test_refuses_metadata_value_over_1000_characters_before_request
     assert_refused(metadata: { "project" => "v" * 1001 })
+  end
+
+  def test_refuses_nil_title_before_request
+    assert_refused(title: nil)
+  end
+
+  def test_refuses_blank_title_before_request
+    assert_refused(title: "   ")
+  end
+
+  def test_posts_nil_metadata
+    response = Minitest::Mock.new
+    response.expect :body, { "id" => "ws_abc123", "object" => "webset", "metadata" => nil }
+    @connection.expect :post, response, ["/websets/v0/websets/ws_abc123", { metadata: nil }]
+
+    Exa::Services::Websets::Update.new(@connection, id: "ws_abc123", metadata: nil).call
+
+    @connection.verify
   end
 
   private

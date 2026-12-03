@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "create_validator"
+
 module Exa
   module Services
     module Websets
@@ -23,27 +25,14 @@ module Exa
         # The API's UpdateWebsetRequest takes only title and metadata, so refuse
         # anything else before a request is sent.
         def validate!
-          @params.each_key do |key|
-            next if ALLOWED_KEYS.include?(key)
-
-            raise ArgumentError, "update_webset accepts only title and metadata, not #{key}; externalId cannot be changed after creation"
+          unknown = @params.keys - ALLOWED_KEYS
+          unless unknown.empty?
+            message = "update_webset accepts only title and metadata, not #{unknown.join(', ')}"
+            message += "; externalId cannot be changed after creation" if (unknown & %i[external_id externalId]).any?
+            raise ArgumentError, message
           end
-          validate_title!(@params[:title]) if @params.key?(:title)
-          validate_metadata!(@params[:metadata]) unless @params[:metadata].nil?
-        end
-
-        def validate_title!(title)
-          raise ArgumentError, "title must be a non-empty String" unless title.is_a?(String) && !title.empty?
-        end
-
-        def validate_metadata!(metadata)
-          raise ArgumentError, "metadata must be a Hash" unless metadata.is_a?(Hash)
-
-          metadata.each do |key, value|
-            raise ArgumentError, "metadata key '#{key}' cannot exceed 250 characters" if key.to_s.length > 250
-            raise ArgumentError, "metadata values must be Strings" unless value.is_a?(String)
-            raise ArgumentError, "metadata value for '#{key}' cannot exceed 1000 characters" if value.length > 1000
-          end
+          CreateValidator.validate_title!(@params[:title]) if @params.key?(:title)
+          CreateValidator.validate_metadata!(@params[:metadata]) unless @params[:metadata].nil?
         end
       end
     end
