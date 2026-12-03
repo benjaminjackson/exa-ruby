@@ -62,7 +62,7 @@ module Exa
           metadata: body["metadata"],
           created_at: body["createdAt"],
           updated_at: body["updatedAt"],
-          items: body["items"]
+          items: body["items"]&.map { |item| WebsetItem.from_response(item) }
         )
       end
 
@@ -97,7 +97,7 @@ module Exa
           metadata: metadata,
           created_at: created_at,
           updated_at: updated_at,
-          items: items,
+          items: items&.map(&:to_h),
           dashboard_url: dashboard_url
         }.compact
       end
