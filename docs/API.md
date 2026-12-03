@@ -524,13 +524,13 @@ client.update_monitor(id: monitor.id, status: "disabled") # enabled or disabled
 monitor.enabled?    # also disabled?
 
 runs = client.list_monitor_runs(monitor_id: monitor.id)
-run = client.get_monitor_run(monitor_id: monitor.id, id: runs.data.first["id"])
+run = client.get_monitor_run(monitor_id: monitor.id, id: runs.data.first.id)
 run.type            # "search" or "refresh"; also canceled_at
 run.completed?      # also created?, running?, canceled?, failed?
 client.delete_monitor(id: monitor.id)
 ```
 
-Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. `list_monitors(...).data` holds `Monitor` objects. The `data` of `list_websets`, `list_webset_items`, `list_imports` and `list_monitor_runs` holds the API's hashes as returned (camelCase keys).
+Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. The `data` of `list_websets`, `list_imports`, `list_monitors` and `list_monitor_runs` holds `Webset`, `Import`, `Monitor` and `MonitorRun` objects. The `data` of `list_items` holds the API's item hashes as returned (camelCase keys).
 
 ## Response Objects
 
