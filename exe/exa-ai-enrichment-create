@@ -142,12 +142,7 @@ begin
       final_enrichment = Exa::CLI::Polling.poll(max_duration: 300, initial_delay: 2, max_delay: 10) do
         current = client.get_enrichment(webset_id: args[:webset_id], id: enrichment.id)
 
-        case current.status
-        when "pending"
-          $stderr.print "⏳"
-        when "running"
-          $stderr.print "⚙️"
-        end
+        $stderr.print "⏳" if current.pending?
 
         done = current.completed? || current.canceled?
         { done: done, result: current, status: current.status }
