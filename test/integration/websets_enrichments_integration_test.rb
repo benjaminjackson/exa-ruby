@@ -41,7 +41,7 @@ class WebsetsEnrichmentsIntegrationTest < Minitest::Test
       assert_equal "webset_enrichment", enrichment.object
       assert_equal "text", enrichment.format
       assert_equal "Find the company's primary contact email address", enrichment.description
-      assert_includes ["pending", "running", "idle"], enrichment.status
+      assert_includes ["pending", "completed"], enrichment.status
     end
   end
 
@@ -265,7 +265,7 @@ class WebsetsEnrichmentsIntegrationTest < Minitest::Test
 
       assert_instance_of Exa::Resources::WebsetEnrichment, cancelled_enrichment
       assert_equal enrichment.id, cancelled_enrichment.id
-      assert_includes ["cancelled", "idle", "pending", "running", "completed"], cancelled_enrichment.status
+      assert_includes ["canceled", "pending", "completed"], cancelled_enrichment.status
     end
   end
 
