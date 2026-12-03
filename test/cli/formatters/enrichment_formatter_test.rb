@@ -59,7 +59,7 @@ class EnrichmentFormatterTest < Minitest::Test
     collection = Exa::Resources::WebsetEnrichmentCollection.new(
       data: [
         {"id" => "enr_1", "status" => "completed"},
-        {"id" => "enr_2", "status" => "running"}
+        {"id" => "enr_2", "status" => "pending"}
       ]
     )
 
@@ -73,7 +73,7 @@ class EnrichmentFormatterTest < Minitest::Test
     collection = Exa::Resources::WebsetEnrichmentCollection.new(
       data: [
         {"id" => "enr_1", "status" => "completed", "title" => "Size"},
-        {"id" => "enr_2", "status" => "running", "title" => "Industry"}
+        {"id" => "enr_2", "status" => "pending", "title" => "Industry"}
       ]
     )
 
@@ -82,7 +82,7 @@ class EnrichmentFormatterTest < Minitest::Test
     assert_includes output, "enr_1"
     assert_includes output, "enr_2"
     assert_includes output, "completed"
-    assert_includes output, "running"
+    assert_includes output, "pending"
   end
 
   def test_toon_format_returns_toon_string
@@ -100,7 +100,7 @@ class EnrichmentFormatterTest < Minitest::Test
     collection = Exa::Resources::WebsetEnrichmentCollection.new(
       data: [
         {"id" => "enr_1", "status" => "completed", "title" => "Size"},
-        {"id" => "enr_2", "status" => "running", "title" => "Industry"}
+        {"id" => "enr_2", "status" => "pending", "title" => "Industry"}
       ]
     )
 
