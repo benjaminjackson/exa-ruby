@@ -98,4 +98,10 @@ class MonitorRunTest < Minitest::Test
     assert_equal "refresh", run.to_h[:type]
     assert_equal "2026-12-02T10:00:00Z", run.to_h[:canceled_at]
   end
+
+  def test_is_frozen_on_creation
+    run = Exa::Resources::MonitorRun.new(id: "run_123", monitor_id: "mon_456", status: "running")
+
+    assert run.frozen?
+  end
 end
