@@ -97,21 +97,21 @@ module Exa
           collection.data.each_with_index do |mon, idx|
             lines << "" if idx > 0  # Blank line between monitors
 
-            lines << "Monitor ID:    #{mon['id']}"
-            lines << "Webset ID:     #{mon['websetId']}" if mon['websetId']
-            lines << "Status:        #{mon['status']}"
+            lines << "Monitor ID:    #{mon.id}"
+            lines << "Webset ID:     #{mon.webset_id}" if mon.webset_id
+            lines << "Status:        #{mon.status}"
 
-            if mon['cadence']
-              lines << "Cron:          #{mon['cadence']['cron']}" if mon['cadence']['cron']
-              lines << "Timezone:      #{mon['cadence']['timezone']}" if mon['cadence']['timezone']
+            if mon.cadence
+              lines << "Cron:          #{mon.cadence['cron']}" if mon.cadence['cron']
+              lines << "Timezone:      #{mon.cadence['timezone']}" if mon.cadence['timezone']
             end
 
-            if mon['behavior']
-              lines << "Query:         #{mon['behavior'].dig('config', 'query')}" if mon['behavior'].dig('config', 'query')
+            if mon.behavior
+              lines << "Query:         #{mon.behavior.dig('config', 'query')}" if mon.behavior.dig('config', 'query')
             end
 
-            lines << "Created:       #{mon['createdAt']}" if mon['createdAt']
-            lines << "Updated:       #{mon['updatedAt']}" if mon['updatedAt']
+            lines << "Created:       #{mon.created_at}" if mon.created_at
+            lines << "Updated:       #{mon.updated_at}" if mon.updated_at
           end
 
           if collection.has_more
@@ -126,9 +126,9 @@ module Exa
         def self.format_collection_as_text(collection)
           lines = ["Monitors (#{collection.data.length} items):"]
           collection.data.each do |mon|
-            lines << "\n  #{mon['id']}"
-            lines << "  Status: #{mon['status']}"
-            lines << "  Webset: #{mon['websetId']}" if mon['websetId']
+            lines << "\n  #{mon.id}"
+            lines << "  Status: #{mon.status}"
+            lines << "  Webset: #{mon.webset_id}" if mon.webset_id
           end
 
           if collection.has_more
