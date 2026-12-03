@@ -132,6 +132,31 @@ module Exa
         end
       end
 
+      def test_from_response_maps_items_to_webset_items
+        webset = Webset.from_response(sample_webset_data.merge(
+          "items" => [{ "id" => "witem_1", "object" => "webset_item", "websetId" => "ws_123" }]
+        ))
+
+        assert_instance_of WebsetItem, webset.items.first
+        assert_equal "ws_123", webset.items.first.webset_id
+      end
+
+      def test_from_response_without_items_keeps_items_nil
+        data = sample_webset_data.reject { |key, _| key == "items" }
+
+        webset = Webset.from_response(data)
+
+        assert_nil webset.items
+        refute webset.to_h.key?(:items)
+      end
+
+      def test_to_h_maps_items_to_snake_case_hashes
+        webset = Webset.from_response(sample_webset_data)
+
+        assert_equal webset.items.map(&:to_h), webset.to_h[:items]
+        assert_equal "search_1", webset.to_h[:items].first[:source_id]
+      end
+
       private
 
       def symbolize_keys(hash)
