@@ -117,4 +117,36 @@ class WebsetsUpdateTest < Minitest::Test
     assert_equal({ "project" => "growth" }, result.metadata)
     @connection.verify
   end
+  def test_refuses_external_id_before_request
+    assert_refused(external_id: "x")
+  end
+
+  def test_refuses_long_external_id_before_request
+    assert_refused(external_id: "a" * 301)
+  end
+
+  def test_refuses_unknown_key_before_request
+    assert_refused(status: "paused")
+  end
+
+  def test_refuses_empty_title_before_request
+    assert_refused(title: "")
+  end
+
+  def test_refuses_metadata_key_over_250_characters_before_request
+    assert_refused(metadata: { "k" * 251 => "value" })
+  end
+
+  def test_refuses_metadata_value_over_1000_characters_before_request
+    assert_refused(metadata: { "project" => "v" * 1001 })
+  end
+
+  private
+
+  # The mock has no expected post, so verify fails if a request was sent.
+  def assert_refused(**params)
+    service = Exa::Services::Websets::Update.new(@connection, id: "ws_abc123", **params)
+    assert_raises(ArgumentError) { service.call }
+    @connection.verify
+  end
 end
