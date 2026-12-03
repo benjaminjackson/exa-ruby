@@ -57,22 +57,7 @@ module Exa
         )
       end
 
-      def to_h
-        {
-          id: id,
-          object: object,
-          source: source,
-          source_id: source_id,
-          source_entity_id: source_entity_id,
-          scope_id: scope_id,
-          webset_id: webset_id,
-          properties: properties,
-          evaluations: evaluations,
-          enrichments: enrichments,
-          created_at: created_at,
-          updated_at: updated_at
-        }.compact
-      end
+      def to_h = super.compact
     end
   end
 end

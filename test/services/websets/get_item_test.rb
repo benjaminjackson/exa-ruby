@@ -58,10 +58,10 @@ module Exa
               }.to_json,
               headers: { "Content-Type" => "application/json" }
             )
-        
+
           service = GetItem.new(@connection, webset_id: "ws_123", id: "item_789")
           result = service.call
-        
+
           assert_instance_of Exa::Resources::WebsetItem, result
           assert_equal "item_789", result.id
           assert_equal "ws_123", result.webset_id
