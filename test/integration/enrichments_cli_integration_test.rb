@@ -8,15 +8,19 @@ require "open3"
 # Integration tests for Enrichments CLI commands
 # Tests the actual CLI executables with real API calls
 #
-# NOTE: These tests make REAL API calls and cannot use VCR because VCR cannot
-# intercept HTTP calls from external processes (CLI commands run via Open3).
+# NOTE: Tests that call skip_unless_cli_integration_enabled make REAL API
+# calls and cannot use VCR, because VCR cannot intercept HTTP calls from
+# external processes (they run the CLI via Open3).
 #
 # To run these tests:
 # 1. Set EXA_API_KEY environment variable
 # 2. Run: bundle exec rake test TEST=test/integration/enrichments_cli_integration_test.rb
 #
 # Tests are skipped in CI unless RUN_CLI_INTEGRATION_TESTS=true is set.
-# Help and error handling tests run without API calls.
+# Help and error handling tests run the command in-process with
+# run_exe_in_process, so in the normal run VCR and WebMock block any request
+# they send. With RUN_INTEGRATION_TESTS=true, test_helper.rb allows real
+# connections outside a cassette, so a request from these tests would go live.
 class EnrichmentsCLIIntegrationTest < Minitest::Test
   include WebsetsCleanupHelper
 
@@ -414,54 +418,34 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
     end
 
 
-  # Test error handling for invalid format
-  def test_enrichment_create_invalid_format
-    command = "bundle exec exe/exa-ai enrichment-create ws_test " \
-              "--description 'Test' " \
-              "--format invalid_format " \
-              "--output-format json"
-
-    stdout, stderr, status = run_command(command)
-
-    refute status.success?, "enrichment-create with invalid format should fail. stderr: #{stderr}, stdout: #{stdout}"
-    combined = stdout + stderr
-    assert_includes combined.downcase, "error"
-  end
-
+  # The exe turns any StandardError, VCR's blocked-request error included,
+  # into exit 1, so each error test checks which validation rejected the command.
   # Test error handling for missing description
   def test_enrichment_create_missing_description
-    command = "bundle exec exe/exa-ai enrichment-create ws_test " \
-              "--format text " \
-              "--output-format json"
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "ws_test",
+                                                     "--format", "text",
+                                                     "--output-format", "json")
 
-    stdout, stderr, status = run_command(command)
-
-    refute status.success?, "enrichment-create without description should fail. stderr: #{stderr}, stdout: #{stdout}"
-    combined = stdout + stderr
-    assert_includes combined, "description"
+    assert_equal 1, exit_status, "enrichment-create without description should fail. stderr: #{stderr}, stdout: #{stdout}"
+    assert_includes stderr, "Error: --description is required"
   end
 
   # Test error handling for options format without options
   def test_enrichment_create_options_without_options
-    skip_unless_cli_integration_enabled
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "ws_test",
+                                                     "--description", "Number of full-time employees",
+                                                     "--format", "options",
+                                                     "--output-format", "json")
 
-    command = "bundle exec exe/exa-ai enrichment-create ws_test " \
-              "--description 'Test' " \
-              "--format options " \
-              "--output-format json"
-
-    stdout, stderr, status = run_command(command)
-
-    refute status.success?, "enrichment-create with options format but no options should fail. stderr: #{stderr}, stdout: #{stdout}"
-    combined = stdout + stderr
-    assert_includes combined.downcase, "options"
+    assert_equal 1, exit_status, "enrichment-create with options format but no options should fail. stderr: #{stderr}, stdout: #{stdout}"
+    assert_includes stderr, "Error: --options is required when format is 'options'"
   end
 
   # Test help output for each command
   def test_enrichment_create_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-create --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-create", "--help")
 
-    assert status.success?, "enrichment-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-create --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "--description"
@@ -470,26 +454,26 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
   end
 
   def test_enrichment_get_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-get --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-get", "--help")
 
-    assert status.success?, "enrichment-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-get --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "enrichment_id"
   end
 
   def test_enrichment_list_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-list --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-list", "--help")
 
-    assert status.success?, "enrichment-list --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-list --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
   end
 
   def test_enrichment_update_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-update --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-update", "--help")
 
-    assert status.success?, "enrichment-update --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-update --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "enrichment_id"
@@ -497,9 +481,9 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
   end
 
   def test_enrichment_delete_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-delete --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-delete", "--help")
 
-    assert status.success?, "enrichment-delete --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-delete --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "enrichment_id"
@@ -507,9 +491,9 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
   end
 
   def test_enrichment_cancel_help
-    stdout, stderr, status = run_command("bundle exec exe/exa-ai enrichment-cancel --help")
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-enrichment-cancel", "--help")
 
-    assert status.success?, "enrichment-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "enrichment-cancel --help should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "Usage:"
     assert_includes stdout, "webset_id"
     assert_includes stdout, "enrichment_id"

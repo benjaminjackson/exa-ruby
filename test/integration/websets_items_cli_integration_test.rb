@@ -7,14 +7,19 @@ require "open3"
 # Integration tests for webset-item-list CLI command
 # Tests the actual CLI executable with real API calls
 #
-# NOTE: These tests make REAL API calls and cannot use VCR because VCR cannot
-# intercept HTTP calls from external processes (CLI commands run via Open3).
+# NOTE: Tests that call skip_unless_cli_integration_enabled make REAL API
+# calls and cannot use VCR, because VCR cannot intercept HTTP calls from
+# external processes (they run the CLI via Open3).
 #
 # To run these tests:
 # 1. Set EXA_API_KEY environment variable
 # 2. Run: bundle exec rake test TEST=test/integration/websets_items_cli_integration_test.rb
 #
 # Tests are skipped in CI unless RUN_CLI_INTEGRATION_TESTS=true is set.
+# The help test runs the command in-process with run_exe_in_process, so in
+# the normal run VCR and WebMock block any request it sends. With
+# RUN_INTEGRATION_TESTS=true, test_helper.rb allows real connections outside
+# a cassette, so a request from this test would go live.
 class WebsetsItemsCLIIntegrationTest < Minitest::Test
   include WebsetsCleanupHelper
 
@@ -74,10 +79,9 @@ class WebsetsItemsCLIIntegrationTest < Minitest::Test
 
   # Test 5: Help text shows pagination options
   def test_help_text_shows_pagination_options
-    command = "bundle exec exe/exa-ai-webset-item-list --help"
-    stdout, stderr, status = run_command(command)
+    stdout, stderr, exit_status = run_exe_in_process("exa-ai-webset-item-list", "--help")
 
-    assert status.success?, "Help command should succeed. stderr: #{stderr}, stdout: #{stdout}"
+    assert_equal 0, exit_status, "Help command should succeed. stderr: #{stderr}, stdout: #{stdout}"
     assert_includes stdout, "--limit N", "Help should document --limit flag"
     assert_includes stdout, "--cursor CURSOR", "Help should document --cursor flag"
     assert_includes stdout, "pagination", "Help should mention pagination"
