@@ -44,7 +44,13 @@ def print_help
       --additional-queries QUERY   Additional search queries (repeatable)
       --output-schema JSON         JSON schema for output structure (@file syntax)
                                    Required to get synthesized 'output' from deep/deep-reasoning
-      --decisions JSON             Typed questions answered from the results (@file syntax)
+      --decisions JSON             Typed questions answered from the results (@file syntax).
+                                   {"questions": {NAME: QUESTION, ...}, "decision_prompt": TEXT}
+                                   Each QUESTION has "type", "instructions" and "criteria":
+                                     noul    yes/no; criteria optional: {"true": TEXT, "false": TEXT}
+                                     choice  criteria {OPTION: TEXT, ...}, 2 to 255 options
+                                     score   criteria [LEVEL, ...], 2 to 10 levels, lowest first
+                                   See https://exa.ai/docs/search/decisions
       --user-location LOC          User location: ISO country code (US), or a JSON
                                    object with country, latitude, longitude
                                    (@file syntax)
@@ -70,6 +76,7 @@ def print_help
       exa-ai search "Latest LLM research" --category publication
       exa-ai search "AI startups" --category company
       exa-ai search "Mailgun company" --decisions '{"questions":{"is_public":{"type":"noul","instructions":"Is Mailgun publicly traded?"}}}'
+      exa-ai search "Mailgun company" --decisions '{"questions":{"status":{"type":"choice","instructions":"What is Mailgun status today?","criteria":{"operating":"Still operating","acquired":"Acquired"}},"dev_focus":{"type":"score","instructions":"How strongly does Mailgun target developers?","criteria":["Not at all","Partly","Mainly"]}}}'
       exa-ai search "Dario Amodei" --category people
       exa-ai search "AI research" --include-domains arxiv.org,scholar.google.com
       exa-ai search "tutorials" --output-format pretty
