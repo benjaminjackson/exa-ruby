@@ -74,6 +74,8 @@ class WebsetsCleanupHelperTest < Minitest::Test
   ensure
     ENV["RUN_CLI_INTEGRATION_TESTS"] = saved_flag
   end
+
+  # A failed cleanup request prints a warning that names the resource and its ID.
   def test_cleanup_warns_with_resource_and_id_when_a_request_fails
     stub_request(:get, "#{BASE_URL}/websets/ws_1")
       .to_return(status: 200, body: { id: "ws_1", searches: [] }.to_json, headers: JSON_HEADERS)
@@ -88,6 +90,7 @@ class WebsetsCleanupHelperTest < Minitest::Test
     assert_includes stderr, "Cleanup failed for webset ws_1"
   end
 
+  # A 404 means the resource is already gone, so cleanup prints nothing.
   def test_cleanup_does_not_warn_when_the_resource_is_already_gone
     stub_request(:delete, "#{BASE_URL}/imports/import_1")
       .to_return(status: 404, body: { error: "Not found" }.to_json, headers: JSON_HEADERS)
