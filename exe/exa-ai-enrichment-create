@@ -145,8 +145,6 @@ begin
         case current.status
         when "pending"
           $stderr.print "⏳"
-        when "running"
-          $stderr.print "⚙️"
         end
 
         done = current.completed? || current.canceled?
