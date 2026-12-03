@@ -37,27 +37,36 @@ module Exa
           assert_requested :get, "https://api.exa.ai/websets/v0/websets/ws_123/items/item_456"
         end
 
-        def test_call_returns_item_hash
+        def test_call_returns_webset_item
           stub_request(:get, "https://api.exa.ai/websets/v0/websets/ws_123/items/item_789")
             .to_return(
               status: 200,
               body: {
                 id: "item_789",
-                object: "webset.item",
-                url: "https://example.com",
-                title: "Example Company"
+                object: "webset_item",
+                source: "search",
+                sourceId: "wsearch_01jq8m2a4b",
+                websetId: "ws_123",
+                properties: {
+                  type: "company",
+                  url: "https://www.anthropic.com",
+                  description: "AI safety company building reliable, interpretable AI systems",
+                  company: { name: "Anthropic" }
+                },
+                createdAt: "2025-03-01T12:00:00Z",
+                updatedAt: "2025-03-01T12:05:00Z"
               }.to_json,
               headers: { "Content-Type" => "application/json" }
             )
-
+        
           service = GetItem.new(@connection, webset_id: "ws_123", id: "item_789")
           result = service.call
-
-          assert_instance_of Hash, result
-          assert_equal "item_789", result["id"]
-          assert_equal "webset.item", result["object"]
-          assert_equal "https://example.com", result["url"]
-          assert_equal "Example Company", result["title"]
+        
+          assert_instance_of Exa::Resources::WebsetItem, result
+          assert_equal "item_789", result.id
+          assert_equal "ws_123", result.webset_id
+          assert_equal "https://www.anthropic.com", result.properties["url"]
+          assert_equal "Anthropic", result.properties["company"]["name"]
         end
 
         def test_call_raises_not_found_on_404

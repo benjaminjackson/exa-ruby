@@ -12,7 +12,7 @@ module Exa
 
         def call
           response = @connection.get("/websets/v0/websets/#{@webset_id}/items/#{@id}")
-          response.body
+          Resources::WebsetItem.from_response(response.body)
         end
       end
     end

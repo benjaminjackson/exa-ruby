@@ -58,8 +58,12 @@ module Exa
                 data: [
                   {
                     id: "item_1",
-                    object: "webset.item",
-                    url: "https://example1.com"
+                    object: "webset_item",
+                    properties: {
+                      type: "company",
+                      url: "https://www.databricks.com",
+                      company: { name: "Databricks" }
+                    }
                   }
                 ],
                 hasMore: false,
@@ -73,8 +77,9 @@ module Exa
 
           assert_instance_of Exa::Resources::WebsetItemCollection, result
           assert_equal 1, result.data.length
-          assert_equal "item_1", result.data[0]["id"]
-          assert_equal "https://example1.com", result.data[0]["url"]
+          assert_instance_of Exa::Resources::WebsetItem, result.data[0]
+          assert_equal "item_1", result.data[0].id
+          assert_equal "https://www.databricks.com", result.data[0].properties["url"]
         end
 
         def test_call_returns_empty_collection_when_no_items
@@ -233,6 +238,42 @@ module Exa
 
           assert_requested :get, "https://api.exa.ai/websets/v0/websets/ws_123/items", query: { cursor: "abc123", limit: 5 }
           assert_instance_of Exa::Resources::WebsetItemCollection, result
+        end
+
+        def test_call_wraps_every_item_as_webset_item
+          stub_request(:get, "https://api.exa.ai/websets/v0/websets/ws_123/items")
+            .to_return(
+              status: 200,
+              body: {
+                object: "list",
+                data: [
+                  { id: "item_1", object: "webset_item", properties: { type: "company", url: "https://www.databricks.com", company: { name: "Databricks" } } },
+                  { id: "item_2", object: "webset_item", properties: { type: "person", url: "https://www.linkedin.com/in/jensen-huang", person: { name: "Jensen Huang" } } }
+                ],
+                hasMore: false,
+                nextCursor: nil
+              }.to_json,
+              headers: { "Content-Type" => "application/json" }
+            )
+
+          result = ListItems.new(@connection, webset_id: "ws_123").call
+
+          assert_equal 2, result.data.length
+          assert(result.data.all? { |item| item.is_a?(Exa::Resources::WebsetItem) })
+          assert_equal "https://www.linkedin.com/in/jensen-huang", result.data[1].properties["url"]
+        end
+
+        def test_call_returns_empty_data_when_data_key_missing
+          stub_request(:get, "https://api.exa.ai/websets/v0/websets/ws_123/items")
+            .to_return(
+              status: 200,
+              body: { object: "list", hasMore: false }.to_json,
+              headers: { "Content-Type" => "application/json" }
+            )
+
+          result = ListItems.new(@connection, webset_id: "ws_123").call
+
+          assert_equal [], result.data
         end
       end
     end

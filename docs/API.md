@@ -530,7 +530,7 @@ run.completed?      # also created?, running?, canceled?, failed?
 client.delete_monitor(id: monitor.id)
 ```
 
-Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. The `data` of `list_websets`, `list_imports`, `list_monitors` and `list_monitor_runs` holds `Webset`, `Import`, `Monitor` and `MonitorRun` objects. The `data` of `list_items` holds the API's item hashes as returned (camelCase keys).
+Return types: `Webset`, `WebsetCollection`, `WebsetSearch`, `WebsetItem`, `WebsetItemCollection`, `WebsetEnrichment`, `WebsetEnrichmentCollection`, `Import`, `ImportCollection`, `Monitor`, `MonitorCollection`, `MonitorRun`, `MonitorRunCollection`. The `data` of `list_websets`, `list_imports`, `list_monitors` and `list_monitor_runs` holds `Webset`, `Import`, `Monitor` and `MonitorRun` objects. `get_item` returns a `WebsetItem`, and the `data` of `list_items` holds `WebsetItem` objects; their `properties`, `evaluations` and `enrichments` keep the API's keys.
 
 ## Response Objects
 

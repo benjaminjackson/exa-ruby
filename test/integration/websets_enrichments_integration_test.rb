@@ -307,12 +307,12 @@ class WebsetsEnrichmentsIntegrationTest < Minitest::Test
 
       # Verify items have enrichment values
       first_item = items.data.first
-      assert first_item.key?("id")
-      assert first_item.key?("properties")
+      assert_instance_of Exa::Resources::WebsetItem, first_item
+      refute_nil first_item.id
 
       # Enrichment values should be present in the properties
       # The exact structure depends on the API response format
-      refute_nil first_item["properties"]
+      refute_nil first_item.properties
     end
   end
 end
