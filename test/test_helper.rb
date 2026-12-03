@@ -276,32 +276,40 @@ module WebsetsCleanupHelper
   def cleanup_enrichments
     @created_enrichments.each do |webset_id, enrichment_id|
       delete_enrichment(webset_id, enrichment_id)
+    rescue Exa::NotFound
+      # Already gone
     rescue => e
-      # Ignore errors during cleanup
+      warn "Cleanup failed for enrichment #{enrichment_id} in webset #{webset_id}: #{e.message}"
     end
   end
 
   def cleanup_searches
     @created_searches.each do |webset_id, search_id|
       delete_search(webset_id, search_id)
+    rescue Exa::NotFound
+      # Already gone
     rescue => e
-      # Ignore errors during cleanup
+      warn "Cleanup failed for search #{search_id} in webset #{webset_id}: #{e.message}"
     end
   end
 
   def cleanup_imports
     @created_imports.each do |import_id|
       delete_import(import_id)
+    rescue Exa::NotFound
+      # Already gone
     rescue => e
-      # Ignore errors during cleanup
+      warn "Cleanup failed for import #{import_id}: #{e.message}"
     end
   end
 
   def cleanup_websets
     @created_websets.each do |webset_id|
       delete_webset(webset_id)
+    rescue Exa::NotFound
+      # Already gone
     rescue => e
-      # Ignore errors during cleanup
+      warn "Cleanup failed for webset #{webset_id}: #{e.message}"
     end
   end
 
@@ -330,8 +338,10 @@ module WebsetsCleanupHelper
     searches.each do |search|
       get_client.cancel_webset_search(webset_id: webset_id, id: search["id"]) rescue nil
     end
+  rescue Exa::NotFound
+    # The webset is already gone
   rescue => e
-    # Ignore errors - webset might not exist or searches might already be cancelled
+    warn "Cleanup failed to cancel searches for webset #{webset_id}: #{e.message}"
   end
 
   # Delete an import
