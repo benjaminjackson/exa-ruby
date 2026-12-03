@@ -15,6 +15,11 @@ module Exa
       :canceled_at,
       keyword_init: true
     ) do
+      def initialize(**)
+        super
+        freeze
+      end
+
       def freeze
         super
         self
