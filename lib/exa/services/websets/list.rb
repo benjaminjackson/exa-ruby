@@ -14,7 +14,7 @@ module Exa
           body = response.body
 
           Resources::WebsetCollection.new(
-            data: body["data"],
+            data: (body["data"] || []).map { |webset| Resources::Webset.from_response(webset) },
             has_more: body["hasMore"],
             next_cursor: body["nextCursor"]
           )

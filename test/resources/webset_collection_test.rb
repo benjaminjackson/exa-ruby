@@ -7,7 +7,7 @@ module Exa
     class WebsetCollectionTest < Minitest::Test
       def test_initialize_with_data_array
         collection = WebsetCollection.new(
-          data: [{ "id" => "ws_123", "status" => "idle" }],
+          data: [Webset.new(id: "ws_123", object: "webset", status: "idle")],
           has_more: false,
           next_cursor: nil
         )
@@ -51,15 +51,16 @@ module Exa
       end
 
       def test_to_h_returns_hash_representation
+        webset = Webset.new(id: "ws_1", object: "webset", status: "idle", external_id: "ext_1")
         collection = WebsetCollection.new(
-          data: [{ "id" => "ws_1" }],
+          data: [webset],
           has_more: true,
           next_cursor: "next"
         )
 
         hash = collection.to_h
 
-        assert_equal [{ "id" => "ws_1" }], hash[:data]
+        assert_equal [webset.to_h], hash[:data]
         assert_equal true, hash[:has_more]
         assert_equal "next", hash[:next_cursor]
       end
@@ -76,7 +77,7 @@ module Exa
 
       def test_empty_helper_when_has_data
         collection = WebsetCollection.new(
-          data: [{ "id" => "ws_1" }],
+          data: [Webset.new(id: "ws_1", object: "webset", status: "idle")],
           has_more: false,
           next_cursor: nil
         )

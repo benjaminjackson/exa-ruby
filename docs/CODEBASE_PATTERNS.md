@@ -230,7 +230,7 @@ end
 
 The caller passes `cursor:` and `limit:` in `params` to get the next page.
 
-`MonitorCollection` holds `Monitor` objects in `data`, built the same way. The other Websets collections (`WebsetCollection`, `WebsetItemCollection`, `ImportCollection` and `MonitorRunCollection`) keep the API's hashes in `data` as returned, with camelCase keys.
+`WebsetCollection`, `ImportCollection`, `MonitorCollection` and `MonitorRunCollection` hold `Webset`, `Import`, `Monitor` and `MonitorRun` objects in `data`, built the same way. `WebsetItemCollection` keeps the API's item hashes in `data` as returned, with camelCase keys.
 
 ---
 

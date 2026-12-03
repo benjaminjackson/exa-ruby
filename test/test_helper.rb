@@ -163,10 +163,10 @@ module WebsetsCleanupHelper
     loop do
       collection = client.list_websets(limit: 100, **({ cursor: cursor } if cursor).to_h)
       collection.data.each do |ws|
-        metadata = ws["metadata"] || {}
+        metadata = ws.metadata || {}
         if metadata[TEST_METADATA_KEY] == TEST_METADATA_VALUE
-          attempt_cleanup("webset #{ws["id"]}") do
-            client.delete_webset(ws["id"])
+          attempt_cleanup("webset #{ws.id}") do
+            client.delete_webset(ws.id)
             swept += 1
           end
         else

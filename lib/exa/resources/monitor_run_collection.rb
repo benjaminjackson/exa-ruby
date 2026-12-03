@@ -20,7 +20,7 @@ module Exa
 
       def to_h
         {
-          data: data,
+          data: data.map(&:to_h),
           has_more: has_more,
           next_cursor: next_cursor
         }

@@ -15,21 +15,7 @@ module Exa
 
             def call
               response = @connection.get("/websets/v0/monitors/#{@monitor_id}/runs/#{@id}", @params)
-              body = response.body
-
-              Resources::MonitorRun.new(
-                id: body["id"],
-                object: body["object"],
-                monitor_id: body["monitorId"],
-                status: body["status"],
-                type: body["type"],
-                created_at: body["createdAt"],
-                updated_at: body["updatedAt"],
-                completed_at: body["completedAt"],
-                failed_at: body["failedAt"],
-                failed_reason: body["failedReason"],
-                canceled_at: body["canceledAt"]
-              )
+              Resources::MonitorRun.from_response(response.body)
             end
           end
         end

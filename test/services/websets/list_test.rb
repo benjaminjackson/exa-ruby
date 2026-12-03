@@ -41,7 +41,7 @@ module Exa
               status: 200,
               body: {
                 data: [
-                  { id: "ws_123", object: "webset", status: "idle" }
+                  { id: "ws_123", object: "webset", status: "idle", externalId: "ext_1", createdAt: "2025-01-01T00:00:00Z" }
                 ],
                 hasMore: true,
                 nextCursor: "cursor_abc"
@@ -56,6 +56,9 @@ module Exa
           assert_equal 1, result.data.length
           assert_equal true, result.has_more
           assert_equal "cursor_abc", result.next_cursor
+          assert result.data.all? { |webset| webset.is_a?(Exa::Resources::Webset) }
+          assert_equal "ext_1", result.data.first.external_id
+          assert_equal "2025-01-01T00:00:00Z", result.data.first.created_at
         end
 
         def test_call_sends_pagination_parameters

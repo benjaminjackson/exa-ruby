@@ -104,4 +104,24 @@ class MonitorRunTest < Minitest::Test
 
     assert run.frozen?
   end
+
+  def test_from_response_maps_camel_case_keys
+    run = Exa::Resources::MonitorRun.from_response(
+      "id" => "run_1", "object" => "monitor_run", "monitorId" => "mon_1",
+      "status" => "failed", "type" => "search",
+      "createdAt" => "2025-01-01T00:00:00Z", "updatedAt" => "2025-01-01T01:00:00Z",
+      "completedAt" => "2025-01-01T01:00:00Z", "failedAt" => "2025-01-01T02:00:00Z",
+      "failedReason" => "timeout", "canceledAt" => "2025-01-01T03:00:00Z"
+    )
+
+    assert_equal "mon_1", run.monitor_id
+    assert_equal "search", run.type
+    assert_equal "2025-01-01T00:00:00Z", run.created_at
+    assert_equal "2025-01-01T01:00:00Z", run.updated_at
+    assert_equal "2025-01-01T01:00:00Z", run.completed_at
+    assert_equal "2025-01-01T02:00:00Z", run.failed_at
+    assert_equal "timeout", run.failed_reason
+    assert_equal "2025-01-01T03:00:00Z", run.canceled_at
+    assert run.frozen?
+  end
 end

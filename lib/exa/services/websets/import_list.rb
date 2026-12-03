@@ -14,7 +14,7 @@ module Exa
           body = response.body
 
           Resources::ImportCollection.new(
-            data: body["data"],
+            data: (body["data"] || []).map { |import| Resources::Import.from_response(import) },
             has_more: body["hasMore"],
             next_cursor: body["nextCursor"]
           )

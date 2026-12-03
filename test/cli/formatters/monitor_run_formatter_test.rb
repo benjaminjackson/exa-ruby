@@ -55,8 +55,8 @@ class MonitorRunFormatterTest < Minitest::Test
   def test_formats_collection_as_json
     collection = Exa::Resources::MonitorRunCollection.new(
       data: [
-        {"id" => "run_1", "status" => "completed", "monitorId" => "mon_1"},
-        {"id" => "run_2", "status" => "failed", "monitorId" => "mon_1"}
+        Exa::Resources::MonitorRun.from_response("id" => "run_1", "status" => "completed", "monitorId" => "mon_1"),
+        Exa::Resources::MonitorRun.from_response("id" => "run_2", "status" => "failed", "monitorId" => "mon_1")
       ],
       has_more: true,
       next_cursor: "cursor_xyz"
@@ -66,6 +66,7 @@ class MonitorRunFormatterTest < Minitest::Test
     result = JSON.parse(output)
 
     assert_equal 2, result["data"].length
+    assert_equal "mon_1", result["data"][0]["monitor_id"]
     assert_equal true, result["has_more"]
     assert_equal "cursor_xyz", result["next_cursor"]
   end
@@ -73,7 +74,10 @@ class MonitorRunFormatterTest < Minitest::Test
   def test_formats_collection_as_pretty
     collection = Exa::Resources::MonitorRunCollection.new(
       data: [
-        {"id" => "run_1", "status" => "completed"}
+        Exa::Resources::MonitorRun.from_response("id" => "run_1", "status" => "completed", "monitorId" => "mon_1",
+          "createdAt" => "2025-01-01T00:00:00Z", "completedAt" => "2025-01-01T01:00:00Z"),
+        Exa::Resources::MonitorRun.from_response("id" => "run_2", "status" => "failed", "failedAt" => "2025-01-01T02:00:00Z",
+          "failedReason" => "timeout")
       ],
       has_more: false
     )
@@ -86,17 +90,22 @@ class MonitorRunFormatterTest < Minitest::Test
     # Verify presence of key fields in human-readable format
     assert_includes output, "run_1"
     assert_includes output, "completed"
-    assert_includes output, "1 items"
+    assert_includes output, "2 items"
 
     # Verify it has structured formatting
-    assert_includes output, "Monitor Run ID:"
+    assert_includes output, "Monitor Run ID: run_1"
+    assert_includes output, "Monitor ID:     mon_1"
+    assert_includes output, "Created:        2025-01-01T00:00:00Z"
+    assert_includes output, "Completed:      2025-01-01T01:00:00Z"
+    assert_includes output, "Failed:         2025-01-01T02:00:00Z"
+    assert_includes output, "Reason:         timeout"
   end
 
   def test_formats_collection_as_text
     collection = Exa::Resources::MonitorRunCollection.new(
       data: [
-        {"id" => "run_1", "status" => "completed", "completedAt" => "2025-01-01T01:00:00Z"},
-        {"id" => "run_2", "status" => "failed", "failedReason" => "timeout"}
+        Exa::Resources::MonitorRun.from_response("id" => "run_1", "status" => "completed", "completedAt" => "2025-01-01T01:00:00Z"),
+        Exa::Resources::MonitorRun.from_response("id" => "run_2", "status" => "failed", "failedReason" => "timeout")
       ],
       has_more: false
     )
@@ -107,6 +116,8 @@ class MonitorRunFormatterTest < Minitest::Test
     assert_includes output, "run_2"
     assert_includes output, "completed"
     assert_includes output, "failed"
+    assert_includes output, "  Completed: 2025-01-01T01:00:00Z"
+    assert_includes output, "  Failed: timeout"
   end
 
   def test_toon_format_returns_toon_string
@@ -123,8 +134,8 @@ class MonitorRunFormatterTest < Minitest::Test
   def test_format_collection_toon_format_returns_toon_string
     collection = Exa::Resources::MonitorRunCollection.new(
       data: [
-        {"id" => "run_1", "status" => "completed", "completedAt" => "2025-01-01T01:00:00Z"},
-        {"id" => "run_2", "status" => "failed", "failedReason" => "timeout"}
+        Exa::Resources::MonitorRun.from_response("id" => "run_1", "status" => "completed", "completedAt" => "2025-01-01T01:00:00Z"),
+        Exa::Resources::MonitorRun.from_response("id" => "run_2", "status" => "failed", "failedReason" => "timeout")
       ],
       has_more: false
     )

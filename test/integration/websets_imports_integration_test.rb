@@ -141,8 +141,7 @@ class WebsetsImportsIntegrationTest < Minitest::Test
       assert imports_collection.data.length >= 2
 
       # Verify our created imports are in the list
-      # Note: data is an array of hashes, not Import objects
-      import_ids = imports_collection.data.map { |item| item["id"] }
+      import_ids = imports_collection.data.map(&:id)
       assert_includes import_ids, import1.id
       assert_includes import_ids, import2.id
     end
