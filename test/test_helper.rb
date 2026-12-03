@@ -39,7 +39,9 @@ VCR.configure do |config|
   }
   # Integration runs make real requests outside cassette blocks: the leftover
   # webset sweep before and after the suite, and the teardown that deletes
-  # created websets. Both run only with a real API key. In every other run, a
+  # created websets. Both run only with a real API key. CLI integration runs
+  # (RUN_CLI_INTEGRATION_TESTS) open the network only for that teardown, in
+  # WebsetsCleanupHelper#with_network_for_cli_runs. In every other run, a
   # request that matches no stub and no cassette must raise, never reach the network.
   config.allow_http_connections_when_no_cassette = ENV["RUN_INTEGRATION_TESTS"] == "true"
   # Filter sensitive data
@@ -57,7 +59,8 @@ VCR.configure do |config|
 end
 
 # Disable external network connections in tests (VCR will manage allowed connections)
-WebMock.disable_net_connect!(allow_localhost: true)
+WEBMOCK_NET_CONNECT_OPTIONS = { allow_localhost: true }.freeze
+WebMock.disable_net_connect!(**WEBMOCK_NET_CONNECT_OPTIONS)
 
 # Skip integration tests unless RUN_INTEGRATION_TESTS flag is set
 # This prevents accidental API calls during development
@@ -236,17 +239,32 @@ module WebsetsCleanupHelper
     # Only cleanup if we have a real API key (not using VCR cassettes)
     return unless should_cleanup?
 
-    # Clean up enrichments first (they depend on websets)
-    cleanup_enrichments
+    with_network_for_cli_runs do
+      # Clean up enrichments first (they depend on websets)
+      cleanup_enrichments
 
-    # Then clean up searches (they also depend on websets)
-    cleanup_searches
+      # Then clean up searches (they also depend on websets)
+      cleanup_searches
 
-    # Clean up imports (independent resources)
-    cleanup_imports
+      # Clean up imports (independent resources)
+      cleanup_imports
 
-    # Finally clean up websets
-    cleanup_websets
+      # Finally clean up websets
+      cleanup_websets
+    end
+  end
+
+  # CLI integration runs make their API calls in a child process, so WebMock
+  # and VCR never see them. The cleanup runs in this process, where WebMock
+  # blocks the network unless RUN_INTEGRATION_TESTS is set. In a CLI run, turn
+  # VCR off and allow real connections for the cleanup only, then block again.
+  def with_network_for_cli_runs
+    return yield unless ENV["RUN_CLI_INTEGRATION_TESTS"] == "true"
+
+    WebMock.allow_net_connect!
+    VCR.turned_off { yield }
+  ensure
+    WebMock.disable_net_connect!(**WEBMOCK_NET_CONNECT_OPTIONS)
   end
 
   # Check if we should perform cleanup
@@ -287,86 +305,43 @@ module WebsetsCleanupHelper
     end
   end
 
-  # Delete an enrichment - supports both client and CLI approaches
+  # Cleanup always goes through the client, also in CLI tests: the client
+  # uses the same API key and does not depend on CLI subcommand names.
   def delete_enrichment(webset_id, enrichment_id)
-    if use_cli_cleanup?
-      run_cli_command("bundle exec exe/exa-ai enrichment-delete #{webset_id} #{enrichment_id} --force")
-    else
-      get_client.delete_enrichment(webset_id: webset_id, id: enrichment_id)
-    end
+    get_client.delete_enrichment(webset_id: webset_id, id: enrichment_id)
   end
 
-  # Delete a search - supports both client and CLI approaches
+  # Cancel a search (the API has no search delete)
   def delete_search(webset_id, search_id)
-    if use_cli_cleanup?
-      run_cli_command("bundle exec exe/exa-ai search-delete #{webset_id} #{search_id} --force")
-    else
-      # Client-based search deletion (cancel the search)
-      get_client.cancel_webset_search(webset_id: webset_id, id: search_id)
-    end
+    get_client.cancel_webset_search(webset_id: webset_id, id: search_id)
   end
 
-  # Delete a webset - supports both client and CLI approaches
+  # Delete a webset
   # First cancels all searches to avoid hitting concurrent request limits
   def delete_webset(webset_id)
-    # Cancel all searches in the webset first
     cancel_all_webset_searches(webset_id)
-
-    if use_cli_cleanup?
-      run_cli_command("bundle exec exe/exa-ai webset-delete #{webset_id} --force")
-    else
-      get_client.delete_webset(webset_id)
-    end
+    get_client.delete_webset(webset_id)
   end
 
   # Cancel all searches in a webset to avoid concurrent request limits
   def cancel_all_webset_searches(webset_id)
-    if use_cli_cleanup?
-      # Use CLI to get webset details and cancel searches
-      stdout, _stderr, status = run_command("bundle exec exe/exa-ai webset-get #{webset_id} --output-format json")
-      return unless status.success?
-
-      webset = JSON.parse(stdout)
-      searches = webset["searches"] || []
-      searches.each do |search|
-        run_cli_command("bundle exec exe/exa-ai search-cancel #{webset_id} #{search['id']} --force") rescue nil
-      end
-    else
-      # Use client to get webset and cancel searches
-      webset = get_client.get_webset(webset_id)
-      searches = webset.searches || []
-      searches.each do |search|
-        get_client.cancel_webset_search(webset_id: webset_id, id: search["id"]) rescue nil
-      end
+    webset = get_client.get_webset(webset_id)
+    searches = webset.searches || []
+    searches.each do |search|
+      get_client.cancel_webset_search(webset_id: webset_id, id: search["id"]) rescue nil
     end
   rescue => e
     # Ignore errors - webset might not exist or searches might already be cancelled
   end
 
-  # Delete an import - supports both client and CLI approaches
+  # Delete an import
   def delete_import(import_id)
-    if use_cli_cleanup?
-      run_cli_command("bundle exec exe/exa-ai webset-import-delete #{import_id}")
-    else
-      get_client.delete_import(import_id)
-    end
-  end
-
-  # Check if we should use CLI-based cleanup
-  # CLI tests define a run_command method, so we use that as the indicator
-  def use_cli_cleanup?
-    respond_to?(:run_command, true)
+    get_client.delete_import(import_id)
   end
 
   # Get or create a client for cleanup
   def get_client
     @cleanup_client ||= Exa::Client.new(api_key: @api_key)
-  end
-
-  # Run a CLI command for cleanup
-  def run_cli_command(command)
-    stdout, stderr, status = Open3.capture3(command)
-    [stdout, stderr, status]
   end
 end
 
