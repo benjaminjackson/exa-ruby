@@ -302,10 +302,10 @@ class WebsetsCLIIntegrationTest < Minitest::Test
     assert result1["data"].length <= 2
 
     # Skip if no next page available for pagination test
-    skip "No next page available for pagination test" unless result1["hasMore"] && result1["nextCursor"]
+    skip "No next page available for pagination test" unless result1["has_more"] && result1["next_cursor"]
 
     # Get next page with cursor
-    next_cursor = result1["nextCursor"]
+    next_cursor = result1["next_cursor"]
     command2 = "bundle exec exe/exa-ai webset-list --limit 2 --cursor '#{next_cursor}' --output-format json"
     stdout2, _stderr, status2 = run_command(command2)
 

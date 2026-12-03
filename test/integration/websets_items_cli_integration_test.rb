@@ -85,7 +85,7 @@ class WebsetsItemsCLIIntegrationTest < Minitest::Test
     assert_includes stdout, "--limit N", "Help should document --limit flag"
     assert_includes stdout, "--cursor CURSOR", "Help should document --cursor flag"
     assert_includes stdout, "pagination", "Help should mention pagination"
-    assert_includes stdout, "nextCursor", "Help should reference nextCursor"
+    assert_includes stdout, "next_cursor", "Help should reference next_cursor"
   end
 
   # Test 1: Basic item listing (smoke test)
