@@ -377,7 +377,7 @@ class EnrichmentsCLIIntegrationTest < Minitest::Test
       result = parse_json_output(stdout)
 
       assert_equal enrichment_id, result["id"]
-      assert_includes ["cancelled", "idle", "pending", "running", "completed"], result["status"]
+      assert_includes ["canceled", "pending", "completed"], result["status"]
     end
 
 
