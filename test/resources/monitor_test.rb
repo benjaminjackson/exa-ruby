@@ -70,4 +70,15 @@ class MonitorTest < Minitest::Test
     assert_equal "2026-12-03T00:00:00Z", monitor.to_h[:next_run_at]
     assert_equal({ "team" => "research" }, monitor.to_h[:metadata])
   end
+
+  def test_from_response_is_frozen_with_frozen_cadence
+    monitor = Exa::Resources::Monitor.from_response(
+      "id" => "mon_1", "status" => "enabled",
+      "cadence" => { "cron" => "0 0 * * *", "timezone" => "UTC" },
+      "behavior" => { "type" => "search" }
+    )
+    assert monitor.frozen?
+    assert monitor.cadence.frozen?
+    assert monitor.behavior.frozen?
+  end
 end

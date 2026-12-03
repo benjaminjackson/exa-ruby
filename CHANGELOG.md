@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **`--wait` stops on canceled and paused** - with `--wait`, `exa-ai enrichment-create` now stops when the enrichment is canceled and exits 1, and `exa-ai webset-create` now stops when the webset is paused. Before, both kept polling until the 300-second timeout
+- **Websets `Monitor` objects are now frozen on creation** - the `cadence` and `behavior` hashes passed in are frozen in place, so code that changed a `Monitor` or those hashes afterwards now raises `FrozenError`
 
 ## [0.15.0] - 2026-11-17
 

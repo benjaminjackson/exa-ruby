@@ -15,6 +15,11 @@ module Exa
       :updated_at,
       keyword_init: true
     ) do
+      def initialize(**)
+        super
+        freeze
+      end
+
       # Build from a raw API response body (camelCase keys).
       def self.from_response(body)
         new(
