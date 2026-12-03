@@ -165,13 +165,13 @@ module WebsetsCleanupHelper
       collection.data.each do |ws|
         metadata = ws["metadata"] || {}
         if metadata[TEST_METADATA_KEY] == TEST_METADATA_VALUE
-          client.delete_webset(ws["id"])
-          swept += 1
+          attempt_cleanup("webset #{ws["id"]}") do
+            client.delete_webset(ws["id"])
+            swept += 1
+          end
         else
           skipped += 1
         end
-      rescue Exa::Error
-        nil
       end
       break unless collection.has_more
 
@@ -271,35 +271,42 @@ module WebsetsCleanupHelper
     @api_key && !FAKE_API_KEYS.include?(@api_key)
   end
 
+  # Run one cleanup request. A 404 means the resource is already gone, so
+  # it is not reported; any other error is printed with the resource label,
+  # but never raised, so a failed cleanup does not fail the test.
+  def self.attempt_cleanup(label)
+    yield
+  rescue Exa::NotFound
+    nil
+  rescue => e
+    warn "Cleanup failed for #{label}: #{e.message}"
+  end
+
+  def attempt_cleanup(label, &block)
+    WebsetsCleanupHelper.attempt_cleanup(label, &block)
+  end
+
   def cleanup_enrichments
     @created_enrichments.each do |webset_id, enrichment_id|
-      delete_enrichment(webset_id, enrichment_id)
-    rescue => e
-      # Ignore errors during cleanup
+      attempt_cleanup("enrichment #{enrichment_id} in webset #{webset_id}") { delete_enrichment(webset_id, enrichment_id) }
     end
   end
 
   def cleanup_searches
     @created_searches.each do |webset_id, search_id|
-      delete_search(webset_id, search_id)
-    rescue => e
-      # Ignore errors during cleanup
+      attempt_cleanup("search #{search_id} in webset #{webset_id}") { delete_search(webset_id, search_id) }
     end
   end
 
   def cleanup_imports
     @created_imports.each do |import_id|
-      delete_import(import_id)
-    rescue => e
-      # Ignore errors during cleanup
+      attempt_cleanup("import #{import_id}") { delete_import(import_id) }
     end
   end
 
   def cleanup_websets
     @created_websets.each do |webset_id|
-      delete_webset(webset_id)
-    rescue => e
-      # Ignore errors during cleanup
+      attempt_cleanup("webset #{webset_id}") { delete_webset(webset_id) }
     end
   end
 
@@ -323,13 +330,14 @@ module WebsetsCleanupHelper
 
   # Cancel all searches in a webset to avoid concurrent request limits
   def cancel_all_webset_searches(webset_id)
-    webset = get_client.get_webset(webset_id)
-    searches = webset.searches || []
-    searches.each do |search|
-      get_client.cancel_webset_search(webset_id: webset_id, id: search["id"]) rescue nil
+    attempt_cleanup("searches of webset #{webset_id}") do
+      searches = get_client.get_webset(webset_id).searches || []
+      searches.each do |search|
+        attempt_cleanup("search #{search["id"]} in webset #{webset_id}") do
+          get_client.cancel_webset_search(webset_id: webset_id, id: search["id"])
+        end
+      end
     end
-  rescue => e
-    # Ignore errors - webset might not exist or searches might already be cancelled
   end
 
   # Delete an import
