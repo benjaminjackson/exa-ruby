@@ -25,6 +25,22 @@ module Exa
             validate_no_duplicate_ids_in_import_and_scope!(params)
           end
 
+          # Public so that Update can check title and metadata the same way.
+          def validate_title!(title)
+            raise ArgumentError, "title must be a String" unless title.is_a?(String)
+            raise ArgumentError, "title cannot be empty" if title.strip.empty?
+          end
+
+          def validate_metadata!(metadata)
+            raise ArgumentError, "metadata must be a Hash" unless metadata.is_a?(Hash)
+
+            metadata.each do |key, value|
+              raise ArgumentError, "metadata key '#{key}' cannot exceed 250 characters" if key.to_s.length > 250
+              raise ArgumentError, "metadata values must be Strings" unless value.is_a?(String)
+              raise ArgumentError, "metadata value for '#{key}' cannot exceed 1000 characters" if value.length > 1000
+            end
+          end
+
           private
 
           def validate_search!(search)
@@ -157,20 +173,6 @@ module Exa
           def validate_external_id!(external_id)
             raise ArgumentError, "externalId must be a String" unless external_id.is_a?(String)
             raise ArgumentError, "externalId cannot exceed 300 characters" if external_id.length > 300
-          end
-
-          def validate_title!(title)
-            raise ArgumentError, "title must be a String" unless title.is_a?(String)
-            raise ArgumentError, "title cannot be empty" if title.strip.empty?
-          end
-
-          def validate_metadata!(metadata)
-            raise ArgumentError, "metadata must be a Hash" unless metadata.is_a?(Hash)
-
-            metadata.each do |key, value|
-              raise ArgumentError, "metadata values must be Strings" unless value.is_a?(String)
-              raise ArgumentError, "metadata value for '#{key}' cannot exceed 1000 characters" if value.length > 1000
-            end
           end
 
           def validate_source_reference!(item, context)
