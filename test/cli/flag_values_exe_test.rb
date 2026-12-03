@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "tempfile"
+require "open3"
 
 # Every command other than search, get-contents and find-similar (those have
 # their own tests) must stop with one "Error: <flag>" line, exit 1 and send

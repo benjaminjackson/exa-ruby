@@ -15,7 +15,7 @@ module Exa
             body = response.body
 
             Resources::MonitorCollection.new(
-              data: body["data"],
+              data: (body["data"] || []).map { |monitor| Resources::Monitor.from_response(monitor) },
               has_more: body["hasMore"],
               next_cursor: body["nextCursor"]
             )
