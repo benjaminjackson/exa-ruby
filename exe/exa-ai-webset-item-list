@@ -33,7 +33,7 @@ while args.any?
 
       Options:
         --limit N              Maximum number of items to return (default: 20)
-        --cursor CURSOR        Cursor for pagination (use nextCursor from previous response)
+        --cursor CURSOR        Cursor for pagination (use next_cursor from previous response)
         --api-key KEY          Exa API key (or set EXA_API_KEY env var)
         --output-format FMT    Output format: json, pretty, text, or toon (default: json)
         --help, -h             Show this help message
